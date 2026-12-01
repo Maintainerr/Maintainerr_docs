@@ -1,3 +1,5 @@
+const versions = require("./versions.json");
+
 const config = {
   title: "Maintainerr Documentation",
   tagline: "Documentation for the Maintainerr project.",
@@ -57,6 +59,15 @@ const config = {
         },
         theme: {
           customCss: require.resolve("./src/css/custom.css"),
+        },
+        sitemap: {
+          // List only the latest docs. versions[0] is served at the site root;
+          // older snapshots and Next stay reachable from the version dropdown.
+          ignorePatterns: [
+            "/next/**",
+            ...versions.slice(1).map((version) => `/${version}/**`),
+            "/search/**",
+          ],
         },
       },
     ],
