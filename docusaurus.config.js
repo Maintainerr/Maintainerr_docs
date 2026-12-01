@@ -49,6 +49,10 @@ const config = {
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
           includeCurrentVersion: true,
+          versions: {
+            // Next documents unreleased changes; keep it out of search results.
+            current: { noIndex: true },
+          },
         },
         blog: {
           blogTitle: "Maintainerr Walkthroughs",
