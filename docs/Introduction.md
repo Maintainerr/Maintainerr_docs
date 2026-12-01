@@ -1,8 +1,8 @@
 ---
 id: introduction
 slug: /
-description: Maintainerr is a free, open-source, self-hosted tool that finds and removes unwatched or unwanted movies and shows from Plex, Jellyfin and Emby using rules.
-title: What is Maintainerr?
+description: "Maintainerr cleans up Plex, Jellyfin and Emby libraries: a free, open-source, self-hosted tool that removes unwatched or unwanted movies and shows using rules."
+title: "Maintainerr: clean up unwatched Plex, Jellyfin and Emby media"
 sidebar_label: Introduction
 author: [ydkmlt84]
 hide_table_of_contents: true
@@ -29,7 +29,7 @@ hide_title: true
 
 # What is Maintainerr?
 
-Maintainerr is a free, open-source, self-hosted tool that finds and removes unwatched or unwanted movies and shows from Plex, Jellyfin and Emby using rules you define.
+Maintainerr is a free, open-source, self-hosted tool that cleans up Plex, Jellyfin and Emby libraries by finding and removing unwatched or unwanted movies and shows, using rules you define.
 
 Media that matches a rule goes into a collection, which can also show on your media server so you can see what is about to go. Once media has been in the collection for the number of days you set, Maintainerr takes the action you picked for that rule, such as deleting its files or unmonitoring it in Radarr or Sonarr.
 

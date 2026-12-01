@@ -1,6 +1,6 @@
 # Maintainerr Documentation
 
-> Maintainerr is a free, open-source, self-hosted tool that finds and removes unwatched or unwanted movies and shows from Plex, Jellyfin and Emby using rules. These docs cover installing it, connecting services, writing rules, collections, and its HTTP API.
+> Maintainerr is a free, open-source, self-hosted tool that cleans up Plex, Jellyfin and Emby libraries by finding and removing unwatched or unwanted movies and shows using rules. These docs cover installing it, connecting services, writing rules, collections, and its HTTP API.
 
 Maintainerr runs as a container. Images for amd64 and arm64 are published as `maintainerr/maintainerr` on Docker Hub and `ghcr.io/maintainerr/maintainerr`. Source code and releases: https://github.com/Maintainerr/Maintainerr. Project website: https://maintainerr.info.
 
@@ -8,7 +8,7 @@ The documentation pages below describe the latest release. Older releases are un
 
 ## Getting started
 
-- [Introduction](https://docs.maintainerr.info/): Starting point, with links to installation and the walkthroughs
+- [Introduction](https://docs.maintainerr.info/): What Maintainerr is and where to start
 - [Installation](https://docs.maintainerr.info/installation/): Docker Compose, docker run, Podman Quadlet and Kubernetes, health checks and environment variables
 - [Configuration](https://docs.maintainerr.info/configuration/): Connecting the media server, Seerr or Ombi, Radarr, Sonarr, Sportarr, download clients, metadata providers and watch statistics services
 - [How it works](https://docs.maintainerr.info/works/): How rules, collections and the collection handler fit together
