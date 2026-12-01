@@ -116,6 +116,8 @@ const config = {
       logo: {
         alt: "Maintainerr logo",
         src: "img/logo_icon.svg",
+        width: 32,
+        height: 32,
       },
       items: [
         { to: "/installation", label: "Get Started", position: "left" },
