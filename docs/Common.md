@@ -1,7 +1,7 @@
 ---
 id: common
 slug: /common
-description: "Fixes for common problems: a spinning circle on load, a page that looks stuck, missing TVDB or TMDB ids, items not removed, and Tracearr showing 0 views."
+description: "Troubleshooting common problems: a spinning circle on load, a page that looks stuck, missing TVDB or TMDB ids, items not removed, and Tracearr showing 0 views."
 title: Common Problems
 ---
 

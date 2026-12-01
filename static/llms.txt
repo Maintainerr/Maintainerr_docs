@@ -12,7 +12,7 @@ The pages below document the latest release. Older releases are under /<version>
 - [Installation](https://docs.maintainerr.info/installation/): Docker Compose, docker run, Podman Quadlet and Kubernetes, health checks and environment variables
 - [Configuration](https://docs.maintainerr.info/configuration/): Connecting the media server, Seerr or Ombi, Radarr, Sonarr, Sportarr, download clients, metadata providers and watch statistics services
 - [How it works](https://docs.maintainerr.info/works/): How rules, collections and the collection handler fit together
-- [Common problems](https://docs.maintainerr.info/common/): Fixes for the problems people run into most
+- [Common problems](https://docs.maintainerr.info/common/): Troubleshooting for the problems people run into most
 - [Reverse proxy](https://docs.maintainerr.info/reverseproxy/): Working configurations for nginx, Caddy, Traefik and authentik, with and without a login
 - [Security and authentication](https://docs.maintainerr.info/security/): How to put Maintainerr behind a login, and what is at risk if you do not
 - [Downgrade](https://docs.maintainerr.info/downgrade/): Install an older version using a database backup
