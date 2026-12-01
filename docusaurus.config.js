@@ -128,6 +128,11 @@ const config = {
         },
         { to: "/blog", label: "Walkthroughs", position: "left" },
         {
+          href: "https://maintainerr.info",
+          label: "Website",
+          position: "right",
+        },
+        {
           href: "https://github.com/maintainerr/maintainerr",
           label: "GitHub",
           position: "right",
@@ -169,6 +174,10 @@ const config = {
         {
           title: "More",
           items: [
+            {
+              label: "Maintainerr website",
+              href: "https://maintainerr.info",
+            },
             {
               label: "Docker Hub",
               href: "https://hub.docker.com/r/maintainerr/maintainerr/",
