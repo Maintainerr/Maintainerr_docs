@@ -1,7 +1,7 @@
 ---
 id: common
 slug: /common
-description: Common problems, and their solutions.
+description: "Troubleshooting common problems: a spinning circle on load, a page that looks stuck, missing TVDB or TMDB ids, items not removed, and Tracearr showing 0 views."
 title: Common Problems
 ---
 
@@ -38,7 +38,7 @@ Refresh the page.
 
 `[maintainerr] | 01/10/2024 14:20:52 [WARN] [SonarrGetterService] [TVDB] Failed to fetch tvdb id for 'Some TV Show'`
 
-This is usually caused by bad or incomplete metadata on the affected item in your media server. Maintainerr relies on that metadata to match the exact same movie or show in Sonarr, Radarr, Overseerr, Jellyseerr, or Tautulli.
+This is usually caused by bad or incomplete metadata on the affected item in your media server. Maintainerr relies on that metadata to match the exact same movie or show in Sonarr, Radarr, Seerr, or Tautulli.
 
 :::tip Fix
 There is not a reliable fix yet. The issue usually originates from your media server metadata and the IDs it assigns, or fails to assign, to the item.

@@ -1,3 +1,5 @@
+const versions = require("./versions.json");
+
 const config = {
   title: "Maintainerr Documentation",
   tagline: "Documentation for the Maintainerr project.",
@@ -17,6 +19,27 @@ const config = {
     },
   },
   trailingSlash: true,
+  headTags: [
+    {
+      tagName: "script",
+      attributes: { type: "application/ld+json" },
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.maintainerr.info/#website",
+        name: "Maintainerr Documentation",
+        alternateName: "Maintainerr Docs",
+        url: "https://docs.maintainerr.info/",
+        inLanguage: "en",
+        publisher: {
+          "@type": "Organization",
+          name: "Maintainerr",
+          url: "https://maintainerr.info/",
+          sameAs: ["https://github.com/Maintainerr"],
+        },
+      }),
+    },
+  ],
   onBrokenLinks: "warn",
   staticDirectories: ["static"],
   markdown: {
@@ -47,6 +70,10 @@ const config = {
           showLastUpdateAuthor: true,
           showLastUpdateTime: true,
           includeCurrentVersion: true,
+          versions: {
+            // Next documents unreleased changes; keep it out of search results.
+            current: { noIndex: true },
+          },
         },
         blog: {
           blogTitle: "Maintainerr Walkthroughs",
@@ -58,6 +85,15 @@ const config = {
         theme: {
           customCss: require.resolve("./src/css/custom.css"),
         },
+        sitemap: {
+          // List only the latest docs. versions[0] is served at the site root;
+          // older snapshots and Next stay reachable from the version dropdown.
+          ignorePatterns: [
+            "/next/**",
+            ...versions.slice(1).map((version) => `/${version}/**`),
+            "/search/**",
+          ],
+        },
       },
     ],
   ],
@@ -68,6 +104,9 @@ const config = {
       respectPrefersColorScheme: false,
     },
     image: "img/docs_image.png",
+    metadata: [
+      { property: "og:site_name", content: "Maintainerr Documentation" },
+    ],
     tableOfContents: {
       maxHeadingLevel: 4,
     },
@@ -77,6 +116,8 @@ const config = {
       logo: {
         alt: "Maintainerr logo",
         src: "img/logo_icon.svg",
+        width: 32,
+        height: 32,
       },
       items: [
         { to: "/installation", label: "Get Started", position: "left" },
@@ -88,6 +129,11 @@ const config = {
           dropdownActiveClassDisabled: true,
         },
         { to: "/blog", label: "Walkthroughs", position: "left" },
+        {
+          href: "https://maintainerr.info",
+          label: "Website",
+          position: "right",
+        },
         {
           href: "https://github.com/maintainerr/maintainerr",
           label: "GitHub",
@@ -130,6 +176,10 @@ const config = {
         {
           title: "More",
           items: [
+            {
+              label: "Maintainerr website",
+              href: "https://maintainerr.info",
+            },
             {
               label: "Docker Hub",
               href: "https://hub.docker.com/r/maintainerr/maintainerr/",
