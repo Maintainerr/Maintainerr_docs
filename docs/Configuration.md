@@ -1,7 +1,7 @@
 ---
 id: configuration
 slug: /configuration
-description: Information on how to get Maintainerr up and running.
+description: Connect Maintainerr to your media server, Seerr or Ombi, Radarr, Sonarr, Sportarr, download clients, metadata providers and watch statistics services.
 title: Configuration
 ---
 

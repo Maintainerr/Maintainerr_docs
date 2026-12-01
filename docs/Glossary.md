@@ -1,5 +1,5 @@
 ---
-description: Definitions of each rule and what they do and are used for.
+description: Every rule property for Plex, Jellyfin, Emby, Radarr, Sonarr, Sportarr, Seerr, Ombi, Tautulli, Tracearr and Streamystats, with its key and data type.
 title: Rule Glossary
 slug: /glossary
 id: glossary
