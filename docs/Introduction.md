@@ -1,8 +1,9 @@
 ---
 id: introduction
 slug: /
-description: Basic information about Maintainerr
-title: Introduction
+description: Maintainerr is a free, open-source, self-hosted tool that finds and removes unwatched or unwanted movies and shows from Plex, Jellyfin and Emby using rules.
+title: What is Maintainerr?
+sidebar_label: Introduction
 author: [ydkmlt84]
 hide_table_of_contents: true
 hide_title: true
@@ -20,14 +21,22 @@ hide_title: true
       <p className="intro-tagline-subtitle">Welcome to the Documentation - let's put your media server on autopilot!</p>
     </div>
     <div className="intro-cta-row">
-      <a className="button button--primary" href="/installation">Get Started</a>
-      <a className="button button--secondary" href="/blog">View The Walkthroughs</a>
+      <a className="button button--primary" href="/installation/">Get Started</a>
+      <a className="button button--secondary" href="/blog/">View The Walkthroughs</a>
     </div>
   </div>
 </div>
 
+# What is Maintainerr?
+
+Maintainerr is a free, open-source, self-hosted tool that finds and removes unwatched or unwanted movies and shows from Plex, Jellyfin and Emby using rules you define.
+
+Media that matches a rule goes into a collection, which can also show on your media server so you can see what is about to go. After the number of days you set, Maintainerr takes the action you picked for that rule, such as deleting the files or unmonitoring them in Radarr or Sonarr.
+
+New here? Start with [Installation](./Installation.mdx), then read [How it works](./Works.mdx) and [Rules](./Rules.mdx).
+
 ## Learn more
 
-For the full feature list, screenshots, and supported integrations, see our
-[GitHub](https://github.com/Maintainerr/Maintainerr#readme) or
-[website](https://maintainerr.info).
+For the full feature list, screenshots, and supported integrations, see the
+[Maintainerr website](https://maintainerr.info) or the
+[GitHub repository](https://github.com/Maintainerr/Maintainerr#readme).
