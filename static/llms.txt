@@ -4,7 +4,7 @@
 
 Maintainerr runs as a container. Images for amd64 and arm64 are published as `maintainerr/maintainerr` on Docker Hub and `ghcr.io/maintainerr/maintainerr`. Source code and releases: https://github.com/Maintainerr/Maintainerr. Project website: https://maintainerr.info.
 
-The pages below document the latest release. Older releases are under /<version>/ (for example /3.32.0/), and unreleased changes are under /next/.
+The documentation pages below describe the latest release. Older releases are under `/<version>/` (for example `/3.32.0/`), and unreleased changes are under `/next/`.
 
 ## Getting started
 
@@ -37,7 +37,7 @@ The pages below document the latest release. Older releases are under /<version>
 ## API
 
 - [API overview](https://docs.maintainerr.info/api/): The Maintainerr API and its endpoints
-- [OpenAPI spec](https://docs.maintainerr.info/openapi-spec/maintainerr_api_specs.yaml): Machine-readable API description (YAML)
+- [OpenAPI spec](https://docs.maintainerr.info/openapi-spec/maintainerr_api_specs.yaml): Machine-readable API description (YAML). It is updated along with the docs for unreleased changes, so it can be ahead of the latest release
 - [Settings API](https://docs.maintainerr.info/api/settings/): Connection settings for every integration, connection tests and the media server switch
 - [Rules API](https://docs.maintainerr.info/api/rules/): Rule groups, rule execution, exclusions, community rules, and YAML import and export
 - [Collections API](https://docs.maintainerr.info/api/collections/): Collections, membership, bulk media actions, handling, posters and logs
