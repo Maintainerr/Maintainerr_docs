@@ -19,6 +19,27 @@ const config = {
     },
   },
   trailingSlash: true,
+  headTags: [
+    {
+      tagName: "script",
+      attributes: { type: "application/ld+json" },
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://docs.maintainerr.info/#website",
+        name: "Maintainerr Documentation",
+        alternateName: "Maintainerr Docs",
+        url: "https://docs.maintainerr.info/",
+        inLanguage: "en",
+        publisher: {
+          "@type": "Organization",
+          name: "Maintainerr",
+          url: "https://maintainerr.info/",
+          sameAs: ["https://github.com/Maintainerr"],
+        },
+      }),
+    },
+  ],
   onBrokenLinks: "warn",
   staticDirectories: ["static"],
   markdown: {
@@ -83,6 +104,9 @@ const config = {
       respectPrefersColorScheme: false,
     },
     image: "img/docs_image.png",
+    metadata: [
+      { property: "og:site_name", content: "Maintainerr Documentation" },
+    ],
     tableOfContents: {
       maxHeadingLevel: 4,
     },
