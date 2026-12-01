@@ -21,7 +21,7 @@ hide_title: true
       <p className="intro-tagline-subtitle">Welcome to the Documentation - let's put your media server on autopilot!</p>
     </div>
     <div className="intro-cta-row">
-      <a className="button button--primary" href="/installation/">Get Started</a>
+      <a className="button button--primary" href="installation/">Get Started</a>
       <a className="button button--secondary" href="/blog/">View The Walkthroughs</a>
     </div>
   </div>
