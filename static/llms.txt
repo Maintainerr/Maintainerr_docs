@@ -1,0 +1,60 @@
+# Maintainerr Documentation
+
+> Maintainerr is a free, open-source, self-hosted tool that finds and removes unwatched or unwanted movies and shows from Plex, Jellyfin and Emby using rules. These docs cover installing it, connecting services, writing rules, collections, and its HTTP API.
+
+Maintainerr runs as a container. Images for amd64 and arm64 are published as `maintainerr/maintainerr` on Docker Hub and `ghcr.io/maintainerr/maintainerr`. Source code and releases: https://github.com/Maintainerr/Maintainerr. Project website: https://maintainerr.info.
+
+The pages below document the latest release. Older releases are under /<version>/ (for example /3.32.0/), and unreleased changes are under /next/.
+
+## Getting started
+
+- [Introduction](https://docs.maintainerr.info/): What Maintainerr is and where to start
+- [Installation](https://docs.maintainerr.info/installation/): Docker Compose, docker run, Podman Quadlet and Kubernetes, health checks and environment variables
+- [Configuration](https://docs.maintainerr.info/configuration/): Connecting the media server, Seerr or Ombi, Radarr, Sonarr, Sportarr, download clients, metadata providers and watch statistics services
+- [How it works](https://docs.maintainerr.info/works/): How rules, collections and the collection handler fit together
+- [Common problems](https://docs.maintainerr.info/common/): Fixes for the problems people run into most
+- [Reverse proxy](https://docs.maintainerr.info/reverseproxy/): Working configurations for nginx, Caddy, Traefik and authentik, with and without a login
+- [Security and authentication](https://docs.maintainerr.info/security/): How to put Maintainerr behind a login, and what is at risk if you do not
+- [Downgrade](https://docs.maintainerr.info/downgrade/): Install an older version using a database backup
+- [Migration](https://docs.maintainerr.info/migration/): Rule migration for imports, schema upgrades and exclusion scoping
+
+## Rules and collections
+
+- [Rules](https://docs.maintainerr.info/rules/): How rules work, sections and AND/OR operators, actions, custom values, and Radarr, Sonarr and Sportarr actions
+- [Rule glossary](https://docs.maintainerr.info/glossary/): Every rule property for Plex, Jellyfin, Emby, Radarr, Sonarr, Sportarr, Seerr, Ombi, Tautulli, Tracearr and Streamystats, with its key and data type
+- [Collections](https://docs.maintainerr.info/collections/): Collection generation, media server syncing, manual actions and leftover folder cleanup
+- [Test Media](https://docs.maintainerr.info/test-media/): See whether a specific item matches a rule and why
+
+## Features
+
+- [Calendar](https://docs.maintainerr.info/calendar/): How Maintainerr schedules collection actions on the Calendar page
+- [Media server switching](https://docs.maintainerr.info/media-server-switching/): Switch between Plex, Jellyfin and Emby, with optional rule migration
+- [Overlays](https://docs.maintainerr.info/overlays/): Poster and title card overlays for eligible collections
+- [Storage metrics](https://docs.maintainerr.info/storage-metrics/): Disk usage and reclaimable space from collections
+- [Notifications](https://docs.maintainerr.info/notifications/): Notification agents for alerts and updates
+- [Translations](https://docs.maintainerr.info/translations/): Pick the web UI language and help translate it
+
+## API
+
+- [API overview](https://docs.maintainerr.info/api/): The Maintainerr API and its endpoints
+- [OpenAPI spec](https://docs.maintainerr.info/openapi-spec/maintainerr_api_specs.yaml): Machine-readable API description (YAML)
+- [Settings API](https://docs.maintainerr.info/api/settings/): Connection settings for every integration, connection tests and the media server switch
+- [Rules API](https://docs.maintainerr.info/api/rules/): Rule groups, rule execution, exclusions, community rules, and YAML import and export
+- [Collections API](https://docs.maintainerr.info/api/collections/): Collections, membership, bulk media actions, handling, posters and logs
+- [Overlays API](https://docs.maintainerr.info/api/overlays/): Overlay settings, processing runs, templates, fonts, images and previews
+- [Media Server API](https://docs.maintainerr.info/api/media-server/): Libraries, items, search, watch state, users and collections on Plex, Jellyfin or Emby
+- [Notifications API](https://docs.maintainerr.info/api/notifications/): Notification agents, configurations, rule group links and test sends
+- [App and Health API](https://docs.maintainerr.info/api/app-and-health/): Application status, version, time zone, GitHub releases, health probes and task status
+- [Logs API](https://docs.maintainerr.info/api/logs/): Live log stream, rotated log files, client error reporting and log level settings
+- [Seerr API](https://docs.maintainerr.info/api/seerr/): Seerr lookups, requester names, and request and media deletion
+- [Metadata, Storage and Events API](https://docs.maintainerr.info/api/metadata-and-storage/): Metadata provider lookups, storage metrics, library sizes and the server-sent events stream
+- [Servarr API](https://docs.maintainerr.info/api/servarr/): Radarr, Sonarr and Sportarr disk space and quality profile lookups
+- [Streamystats API](https://docs.maintainerr.info/api/streamystats/): Server info and per-item watch statistics from Streamystats
+- [Watch statistics API](https://docs.maintainerr.info/api/watch-statistics/): Per-item Tautulli and Tracearr watch statistics
+- [Ombi API](https://docs.maintainerr.info/api/ombi/): The Ombi requester lookup used by the media modal and the pre-deletion warning
+
+## Optional
+
+- [Walkthroughs](https://docs.maintainerr.info/blog/): Step-by-step posts on getting started, creating rules and sections
+- [Changelog](https://docs.maintainerr.info/changelog/): Release history and upstream changelog references
+- [Contributing](https://docs.maintainerr.info/contributing/): How to contribute to Maintainerr and these docs
