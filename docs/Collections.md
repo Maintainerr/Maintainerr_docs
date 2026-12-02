@@ -121,11 +121,7 @@ Select the media on the `Overview` page and choose `Add to collection`. Manually
 
 Choose `Remove from collection`, then pick a collection, or `All collections` to take the selection out of every collection it is in.
 
-To remove a single item, open the collection from the `Collections` page and use the `Remove` button on its card.
-
-:::note
-Removing an item from a collection this way also excludes it from rule handling for that collection, so it won't be added again.
-:::
+To take a single item out and keep it out, open the collection from the `Collections` page and click `Exclude` on its card, as [Excluding](#excluding) describes.
 
 ### Postponing deletion
 
@@ -147,10 +143,10 @@ When media carries a global exclusion, an `EXCL` badge sits in the bottom-left c
 
 Collections also have a dedicated `Exclusions` view. Open a collection, then switch to the `Exclusions` tab to review everything excluded from that collection, sort the list, and open the same media test flow from the collection context.
 
-On a collection's media page, the `Remove` button also manages collection-level exclusions:
+On a collection's pages, the button on each card manages that collection's exclusions:
 
-- removing an item from a collection creates an exclusion for that collection so rules do not immediately add it back
-- if the item is already excluded for that collection, the same control removes that exclusion instead
+- on the `Media` tab it reads `Exclude`: it adds an exclusion for that collection first and then removes the item, so rules do not add it back
+- on the `Exclusions` tab it reads `Remove` and drops that exclusion
 - removing a global exclusion shows a warning because it affects every collection, not just the one you are viewing
 
 If you enable [exclusion tagging](./Configuration.md#exclusion-tag) for Radarr or Sonarr, excluding an item also applies a protective tag to the matching movie or series so your \*arr instance knows not to touch it. This covers both global and collection-scoped exclusions.

@@ -6,6 +6,7 @@ const sidebars = {
       type: "category",
       label: "Getting Started",
       items: [
+        "quick-start",
         "installation",
         "configuration",
         "works",
