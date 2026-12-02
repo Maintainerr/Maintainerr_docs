@@ -24,14 +24,16 @@ You also need to pin the container image to the version you want to run in Docke
 Set your image to the version you want, for example:
 
 ```yaml
-image: ghcr.io/maintainerr/maintainerr:2.10.0
+image: ghcr.io/maintainerr/maintainerr:3.26.0
 ```
 
 or:
 
 ```yaml
-image: maintainerr/maintainerr:2.10.0
+image: maintainerr/maintainerr:3.26.0
 ```
+
+Those names have every 3.x release. For a 2.x version, use `jorenn92/maintainerr` on Docker Hub, which has every 2.x release, for example `jorenn92/maintainerr:2.10.0`. On `ghcr.io`, 2.0.0 to 2.19.0 are under `ghcr.io/jorenn92/maintainerr` and 2.19.0 to 2.27.0 are under `ghcr.io/maintainerr/maintainerr`.
 
 ## 2. Stop Maintainerr (if running)
 
@@ -62,7 +64,7 @@ docker compose up -d
 ### Docker Run
 
 ```bash
-docker pull ghcr.io/maintainerr/maintainerr:2.10.0
+docker pull ghcr.io/maintainerr/maintainerr:3.26.0
 ```
 
 Then run your normal `docker run ...` command again with the same `/opt/data` volume mapping, but using the pinned older image tag.

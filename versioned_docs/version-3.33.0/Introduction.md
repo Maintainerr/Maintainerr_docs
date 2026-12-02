@@ -21,7 +21,7 @@ hide_title: true
       <p className="intro-tagline-subtitle">Welcome to the Documentation - let's put your media server on autopilot!</p>
     </div>
     <div className="intro-cta-row">
-      <a className="button button--primary" href="installation/">Get Started</a>
+      <a className="button button--primary" href="quick-start/">Get Started</a>
       <a className="button button--secondary" href="/blog/">View The Walkthroughs</a>
     </div>
   </div>
@@ -33,7 +33,7 @@ Maintainerr is a free, open-source, self-hosted tool that cleans up Plex, Jellyf
 
 Media that matches a rule goes into a collection, which can also show on your media server so you can see what is about to go. Once media has been in the collection for the number of days you set, Maintainerr takes the action you picked for that rule, such as deleting its files or unmonitoring it in Radarr or Sonarr.
 
-New here? Start with [Installation](./Installation.mdx), then read [How it works](./Works.mdx) and [Rules](./Rules.mdx).
+New here? The [Quick start](./QuickStart.md) takes you from install to a first rule in five steps. [How it works](./Works.mdx) and [Rules](./Rules.mdx) explain the rest.
 
 ## Learn more
 
