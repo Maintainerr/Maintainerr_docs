@@ -322,7 +322,7 @@ As a result, the same collection can appear more than once in these lists, which
 #### Present in amount of playlists
 
 :::info
-The number of playlists the Plex item is present in.
+The number of playlists the Plex item is present in. Only the Plex server owner's video playlists count. If the playlists cannot be read, the item is skipped for that run instead of counting as in none.
 
 :::
 
@@ -333,7 +333,7 @@ The number of playlists the Plex item is present in.
 #### Playlists media is present in (titles)
 
 :::info
-List of playlists that the Plex item is present in.
+List of playlists that the Plex item is present in. Only the Plex server owner's video playlists count. If the playlists cannot be read, the item is skipped for that run instead of reading as an empty list.
 
 :::
 
@@ -953,7 +953,7 @@ Returned collection titles are trimmed. The `incl. parents` variant additionally
 #### Present in amount of playlists
 
 :::info
-The number of playlists the Jellyfin item is present in.
+The number of playlists the Jellyfin item is present in, counting every user's playlists. If Jellyfin answers `403` when a user's playlist items are read, that playlist adds nothing for that user. If the playlists cannot be read, the item is skipped for that run instead of counting as in none.
 
 :::
 
@@ -964,7 +964,7 @@ The number of playlists the Jellyfin item is present in.
 #### Playlists media is present in (titles)
 
 :::info
-List of playlists that the Jellyfin item is present in.
+List of playlists that the Jellyfin item is present in, from every user's playlists. If Jellyfin answers `403` when a user's playlist items are read, that playlist adds nothing for that user. If the playlists cannot be read, the item is skipped for that run instead of reading as an empty list.
 
 :::
 
@@ -1540,6 +1540,17 @@ The total disk space on the selected Radarr root folder in gigabytes. When you u
 - Availability: movies
 - Type: number
 
+#### Remaining disk space (%)
+
+:::info
+The free space on the selected Radarr disk as a percentage of its total size, rounded to one decimal place. When you use this rule in the UI, Maintainerr lets you choose which Radarr path to check. Like `Total disk space`, it only works for paths where Radarr reports a total size.
+
+:::
+
+- Key: Radarr.diskspace_remaining_percent
+- Availability: movies
+- Type: number
+
 ---
 
 ### Sonarr
@@ -1913,6 +1924,17 @@ The total disk space on the selected Sonarr root folder in gigabytes. When you u
 :::
 
 - Key: Sonarr.diskspace_total_gb
+- Availability: shows, seasons, episodes
+- Type: number
+
+#### Remaining disk space (%)
+
+:::info
+The free space on the selected Sonarr disk as a percentage of its total size, rounded to one decimal place. When you use this rule in the UI, Maintainerr lets you choose which Sonarr path to check. Like `Total disk space`, it only works for paths where Sonarr reports a total size.
+
+:::
+
+- Key: Sonarr.diskspace_remaining_percent
 - Availability: shows, seasons, episodes
 - Type: number
 

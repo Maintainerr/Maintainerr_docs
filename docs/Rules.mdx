@@ -73,6 +73,17 @@ Troubleshooting tips:
 `Watchlisted by` (`Seerr.watchlist_isListedByUsers`) and `Is Watchlisted` (`Seerr.watchlist_isWatchlisted`) check the watchlists of all users returned by Seerr. They work with every media server; Plex users' watchlists are read through their linked plex.tv accounts. A season or episode uses its show's watchlist because Seerr tracks watchlisted titles, not individual seasons or episodes. If Maintainerr cannot read the Seerr user list or any watchlist response, the result is unknown for that run rather than an empty list.
 :::
 
+:::note Media in the Plex trash
+With Plex's `Empty trash automatically after every scan` setting turned off, an item whose file was deleted stays in the Plex library, marked as in the trash. Maintainerr does not evaluate items in the trash:
+
+- Rule evaluation skips it, so the rules never add it to a collection. If you put one in the rule group's Plex collection by hand, a rule group that uses rules only takes it in once its file is back. A rule group without rules takes it in as usual.
+- A rule-added member that lands in the trash stays in the collection but is not handled, the same as a member whose rules could not be read. Once its file is back it is evaluated again. Once the trash is emptied, the next rule run removes it.
+- A show or season counts as in the trash only when every episode in it is. If Plex marks a show or season as deleted and its episode list cannot be read, it is held the same way. A show is still evaluated if another of its seasons has an episode on disk.
+- Test Media reports the item as unavailable instead of testing it, or says its episodes could not be read.
+
+Jellyfin and Emby drop an item at the next library scan once its file is gone, so this only applies to Plex.
+:::
+
 ## Creating rules
 
 ### General
@@ -112,6 +123,10 @@ Maintainerr only shows `Force reset Seerr record` for movie, show, and season ru
 `Force delete Ombi request` is shown for the same three rule types, for a similar reason: Ombi can only delete a whole request, so deleting one for a single episode would drop the requests for the episodes you still have. Ombi has no availability sync of its own either, so a request left in place stays listed as available even after the media is gone. On a season rule, Maintainerr deletes only the requests that cover nothing but that season; one that also covers another season is kept, and the log says so. Ombi drops a show's own request once its last remaining request is gone.
 
 When you choose `Change quality profile and search` for Radarr or Sonarr, Maintainerr shows a quality profile selector for the chosen server. This action does not use `Take action after days`; it changes the item's quality profile immediately when the collection action runs.
+
+The action list only offers what the selected server can do for the rule group's media type. Without an \*arr server, only `Delete` and `Do nothing` are offered. A rule group saved earlier with an action outside that list shows `Stored action (unsupported)` and cannot be saved until its server and action fit its media type.
+
+`Also delete from other Radarr servers` (or `Sonarr servers`) is for setups that keep a second copy of each title in another instance of the same \*arr, such as a 4K one, while the media server shows both copies as one item. It is only shown for `Delete` on a movie collection with a Radarr server or a whole-show collection with a Sonarr server, and only when you have more than one server of that \*arr. After the collection's own delete, or the media server delete when its server does not track the item, Maintainerr finds the same movie or show on each server you ticked and deletes it there too, with its files. It uses the same `Add list exclusions` setting and the same download client cleanup as the collection's own delete. This is best-effort: a server that does not have the item is skipped, and one that cannot be reached or fails to delete is logged as a warning. That never changes the result of the collection's own delete, and the extra delete is not retried on a later run, because the item leaves the collection once its own delete is done.
 
 The `Tag this content` option keeps a Radarr/Sonarr tag named after the rule group on each matching item for as long as it stays in the collection, and removes it when the item leaves. Because Sonarr tags apply to the whole series, the option is offered for movie collections (Radarr) and whole-show collections (Sonarr) only - not season or episode collections. The tag is created on the \*arr instance if missing, the rule group's name is normalized to the tag character set Radarr/Sonarr accept (lowercase letters, numbers, and hyphens), and tagging is best-effort, so it never blocks a rule run. Only items the rules added carry the tag, not items you added by hand. Renaming the rule group or switching its \*arr server moves the tag when you save: the old tag comes off and the new one goes on. Rule groups whose names give the same tag on the same \*arr server share it, and an item keeps the tag while any of them still holds it.
 
@@ -202,6 +217,8 @@ For example, you might create a rule group that selects and deletes old or watch
 - Plex collections cannot contain mixed media types. Therefore, Maintainerr restricts each rule group / collection to a single media type.
 
 - Running rules on episodes is slower than on shows or seasons, as Maintainerr must process a larger volume of data.
+
+- On Jellyfin, missing-episode placeholders are left out of episode rules, the episode pickers in Test Media and the media actions, and episode search results. These are the episodes with no file that Jellyfin lists when it imports missing episodes, including one it keeps after an episode's file is deleted. A placeholder the rules added to a collection leaves it on the next rule run.
 
 :::
 
@@ -386,9 +403,10 @@ The `second value` field allows some custom values. The available custom values 
 
 When you use Radarr or Sonarr disk space properties, Maintainerr may also ask you to choose which ARR path to evaluate.
 
-- `Remaining disk space` and `Total disk space` rules can target a specific configured path instead of assuming a single global root folder.
+- `Remaining disk space`, `Total disk space` and `Remaining disk space (%)` rules can target a specific configured path instead of assuming a single global root folder.
 - The path list is populated from the selected Radarr or Sonarr server.
-- For `Total disk space`, Maintainerr only shows paths where the server can report an accurate total size.
+- For `Total disk space` and `Remaining disk space (%)`, the path list only offers paths where the server can report an accurate total size. A path you saved earlier stays selected.
+- With `Aggregate (all paths)`, `Remaining disk space (%)` is the free space of every disk the server reports added together, as a share of their combined size. If any of them is marked as having no reliable total size, or their total sizes add up to zero or less, the value is unknown.
 
 ### Per-user watch statistics
 

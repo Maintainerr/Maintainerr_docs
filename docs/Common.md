@@ -67,7 +67,7 @@ So `0` means "no waiting period before eligibility," not "take action instantly 
 
 Maintainerr reads watch history from exactly one Tracearr server: the one that tracks the media server Maintainerr is connected to. Plays that Tracearr recorded against any of its other servers are not counted.
 
-So when the viewing happened on a different server, the rule returns 0 views. That 0 is a real answer and not a failure, which means nothing appears in the log and the rule acts on it. A rule that removes items nobody has watched will go ahead and remove them.
+So when the viewing happened on a different server, the rule returns 0 views for an item added after Tracearr's history begins. That 0 is a real answer and not a failure, which means nothing appears in the log and the rule acts on it. A rule that removes items nobody has watched will go ahead and remove them.
 
 If you run two media servers over the same files and watch on both, Maintainerr counts only the server it is connected to. There is no way to combine the two.
 
@@ -80,7 +80,7 @@ If you run two media servers over the same files and watch on both, Maintainerr 
 :::
 
 :::note
-A Tracearr rule can also read 0 views for a different reason: Tracearr does not backfill history from before it was connected to your media server. See [Tracearr](./Configuration.md#tracearr) under Configuration.
+Tracearr has no history from before it was connected to your media server, unless it imported some. An item added before Tracearr's history begins, with no plays on that Tracearr server, reads as unknown rather than 0 views: the Tracearr properties that apply to it have no value, and Maintainerr keeps it. See [Tracearr](./Configuration.md#tracearr) under Configuration.
 :::
 
 ## Pre-made Rules

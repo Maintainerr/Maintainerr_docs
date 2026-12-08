@@ -145,7 +145,9 @@ The body is **not** schema-validated. Unknown fields pass through, and missing o
 | `502`  | `No libraries could be read from the media server. Check its connection in the settings.`       |
 | `503`  | Credentials are not saved, the adapter failed to start, or a media server switch is in progress |
 
-Validation covers a lot: every rule after the first needs an operator, values must exist on the selected server and their types must match, an action must be supported for the type, a collection cannot be managed by both Sonarr and Sportarr, `deleteAfterDays` must be a whole number from `0` to `36500`, rules for a given `*arr` need that server selected, a disk target path is only allowed on disk space rules, a username is only allowed on per-user properties and must actually exist on the media server, and the library must exist.
+Validation covers a lot: every rule after the first needs an operator, values must exist on the selected server and their types must match, an action must be supported for the type, a collection cannot be managed by both Sonarr and Sportarr, `arrAction` must be one the collection's `*arr` can take for its media type (only `0` delete and `4` do nothing without one, and none at all for an `*arr` of the other kind, such as Sonarr on a movie collection), `deleteAfterDays` must be a whole number from `0` to `36500`, rules for a given `*arr` need that server selected, a disk target path is only allowed on disk space rules, a username is only allowed on per-user properties and must actually exist on the media server, and the library must exist.
+
+On an update, a rejected `arrAction` is caught before the membership wipe described below, so the collection loses nothing.
 
 Creating a rule group does **not** run it. The collection stays empty until a run fills it.
 
@@ -154,6 +156,8 @@ The stored group defaults `useRules` to `true`, but the rule rows are only writt
 :::
 
 Some values you send are deliberately overruled: `cleanupLeftoverFolders` is forced off unless the chosen action can actually strand a folder, `forceSeerr` is forced off for an episode collection, and `keepInMaintainerrOnly` is forced off for a manual collection. `dataType` only matters for a TV library, since a movie library always produces a movie collection.
+
+`additionalArrSettingsIds`, a top-level field like `arrAction`, lists other Radarr or Sonarr server ids that repeat the collection's delete, for a second copy such as a 4K one. Send an array of integers, or `null` or nothing to clear it, so omitting it on an update clears the stored list. Anything else is a `400`. It only applies when the action is delete (`arrAction: 0`, which is also what an omitted or `null` `arrAction` means) on a movie collection with only a Radarr server, or a show collection with only a Sonarr server, and is cleared to `null` for anything else. The collection's own server and duplicates are dropped, and a remaining id that is not a server of that `*arr` is a `400`. An id that names no server but was already stored, for example after that server was deleted, is dropped instead.
 
 ### `PUT /api/rules`
 

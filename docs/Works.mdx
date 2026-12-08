@@ -59,7 +59,7 @@ Maintainerr creates collections, synced with your media server, of items that ma
 - Maintainerr uses the media server as its source of media. Everything has to be in your media server for Maintainerr to do anything with it.
 - Setting `Take action after days` to 0 will remove the items in that collection at the next Collection Handler task. It will also allow you to use the Handle Collections button to manually run the task and have the action be taken immediately.
 - You do not have to have Radarr or Sonarr setup in Maintainerr. However, you do have to if you want to use those rules.
-- Maintainerr does have multiple \*arr instance capability. We do not currently support mixed HD and UHD libraries from within the same rule.
+- Maintainerr does have multiple \*arr instance capability. When a rule group uses Radarr or Sonarr, it acts through one server, but a `Delete` of a whole movie or show can also be repeated on other servers of the same \*arr, for example one that holds a 4K copy. See [Creating rules](./Rules.mdx#general).
 - Certain rules are only available based off the Library and Media type (show/season/episode).
 - The data location within the container is `/opt/data`. This is where your log files live as well as the sqlite file that holds all of your settings.
 - If you do not have a persistent host volume tied to this location, when you update Maintainerr, it will all be gone. [Installation](/installation/).
