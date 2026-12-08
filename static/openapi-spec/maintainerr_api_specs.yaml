@@ -3787,6 +3787,12 @@ components:
           type: boolean
         keepInMaintainerrOnly:
           type: boolean
+        additionalArrSettingsIds:
+          type: array
+          nullable: true
+          items:
+            type: integer
+          description: Other Radarr or Sonarr server ids that repeat the collection's delete. Only kept when the action is delete (arrAction 0, also what an omitted or null arrAction means) on a movie collection with only a Radarr server or a show collection with only a Sonarr server.
       required:
         - libraryId
         - name

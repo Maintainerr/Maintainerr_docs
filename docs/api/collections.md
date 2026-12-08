@@ -266,10 +266,12 @@ Request body has a required `collection` object and an optional `media` array:
 
 Required inside `collection` are `type`, `libraryId`, `title`, `isActive` and `arrAction`. `arrAction` must be the **number**, not the name: `0` delete, `1` unmonitor and delete all, `2` unmonitor and delete existing, `3` unmonitor, `4` do nothing, `5` delete show if empty, `6` unmonitor show if empty, `7` change quality profile.
 
-| Status | Cause                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------ |
-| `201`  | Always on a valid body, **including when the create failed internally**. The body is empty |
-| `400`  | Validation failed                                                                          |
+The action must be one the collection's `*arr` can take for its `type`. Without an `*arr` server only `0` and `4` are accepted, and an `*arr` of the other kind, such as Sonarr on a movie collection, accepts none. A valid `arrAction` the collection cannot take is a `400` naming the supported actions.
+
+| Status | Cause                                                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `201`  | Always on a valid body with a supported `arrAction`, **including when the create failed internally**. The body is empty |
+| `400`  | Validation failed, or `arrAction` is not supported                                                                      |
 
 :::caution Nothing about the outcome reaches you
 The response is an empty `201` whether it worked or not, and the new id is not returned. A manual collection whose named media server collection could not be found writes nothing at all and still answers `201`. Discover the result with `GET /api/collections`.
@@ -289,13 +291,13 @@ No events are emitted by this route, so no "media added" notification is sent.
 
 **Overwrite a collection's settings, re-pushing metadata to the media server or tearing the link down.**
 
-Same field shape as the create route's `collection` object, but `id` is required, along with `type`, `libraryId`, `title`, `isActive` and `arrAction`.
+Same field shape as the create route's `collection` object, but `id` is required, along with `type`, `libraryId`, `title`, `isActive` and `arrAction`. `arrAction` is checked as on the create route, against the stored `*arr` servers for any you leave out.
 
 | Status                   | Cause                                                 |
 | ------------------------ | ----------------------------------------------------- |
 | `200`                    | Saved. The body is the saved row under `dbCollection` |
 | `200` with an empty body | Anything threw                                        |
-| `400`                    | Validation failed                                     |
+| `400`                    | Validation failed, or `arrAction` is not supported    |
 
 :::warning Destructive
 Changing `type`, `libraryId`, `manualCollection` or `manualCollectionName` **deletes the linked collection on your media server**, or, when a sibling rule group shares it, strips this collection's items out of it. The link is then cleared.
@@ -316,6 +318,8 @@ This is a full replace, not a partial update. Omitted optional keys keep their s
 There is no existence check and no `404`. A `PUT` with an id that does not exist **creates** a collection instead of failing.
 
 Sending `keepInMaintainerrOnly` does nothing. It is stripped from the body, and the stored value is what decides whether metadata is pushed.
+
+`additionalArrSettingsIds` is stripped the same way, here and on the create route, since only the rule group save validates it. A `PUT` that switches the collection to a different `*arr` clears the stored list, because its ids name servers of the old one.
 
 An empty or whitespace `sortTitle` is stored as null.
 
@@ -610,7 +614,7 @@ Takes no request body.
 :::danger Destructive: this deletes media files
 This runs every active collection's configured action against every member whose deletion timer has elapsed.
 
-For `DELETE`, `UNMONITOR_DELETE_EXISTING`, `UNMONITOR_DELETE_ALL` and `DELETE_SHOW_IF_EMPTY` that means **permanently deleting the media files from disk** through Radarr, Sonarr or Sportarr, removing the entity from that `*arr`, optionally adding an import list exclusion, and removing matching downloads from your download client. With `cleanupLeftoverFolders` on, the stranded folder and its sidecars are deleted too.
+For `DELETE`, `UNMONITOR_DELETE_EXISTING`, `UNMONITOR_DELETE_ALL` and `DELETE_SHOW_IF_EMPTY` that means **permanently deleting the media files from disk** through Radarr, Sonarr or Sportarr, removing the entity from that `*arr`, optionally adding an import list exclusion, and removing matching downloads from your download client. With `cleanupLeftoverFolders` on, the stranded folder and its sidecars are deleted too. When `additionalArrSettingsIds` applies, a `DELETE` of a whole movie from a collection's only Radarr server, or of a whole show from its only Sonarr server, then also tries to delete the movie or show, with its files, from each of those servers. That is best-effort: a server without the item is skipped, and a failure there is logged without changing the result for the item.
 
 With no `*arr` configured and a delete action, Maintainerr calls the media server's own delete instead.
 

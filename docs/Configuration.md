@@ -316,7 +316,9 @@ Tautulli's configuration is required to use its parameters in rules.
 Tracearr's configuration is required to use its watch history parameters in rules. Maintainerr requires Tracearr 2.7.0 or later.
 
 :::note
-Tracearr does not backfill media-server history. Only watch events recorded by Tracearr after it was connected to your media server are available to rules.
+Tracearr does not backfill media-server history. Rules see the plays Tracearr recorded after it was connected to your media server, plus any history it imported, for example from Tautulli.
+
+Maintainerr takes the oldest play Tracearr has for your server, imported plays included, as the start of its history, and logs it as `Tracearr history starts at <date>` when that history loads for a rule run. An item added to your media server before that date, with no plays on that Tracearr server, could have been watched before Tracearr's history begins. The Tracearr properties that apply to it read as unknown, so neither `not exists` nor `before` matches it, and Maintainerr keeps it. For those items, use your media server's own properties, such as `Newest episode view date`, which have no such cutoff.
 :::
 
 | Setting         | Description                                                                                                           |
