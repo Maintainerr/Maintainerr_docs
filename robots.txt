@@ -1,0 +1,7 @@
+# robots.txt for https://docs.maintainerr.info
+
+# Allow all web crawlers to access the site
+User-agent: *
+Disallow:
+
+Sitemap: https://docs.maintainerr.info/sitemap.xml
