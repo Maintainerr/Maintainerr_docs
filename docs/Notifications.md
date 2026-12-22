@@ -51,7 +51,7 @@ Infrastructure-level collection failures that happen before Maintainerr can iden
 Maintainerr checks for a newer build twice a day, and sends `Update Available` on the `latest`, `stable`, and `main` image tags. The `development` tag moves with every merged commit, so it only shows the sidebar update indicator instead of announcing each one. Release notes are linked only when the newer build is a published release.
 
 :::note Requester in pre-deletion warnings
-When Seerr (Overseerr or Jellyseerr) or Ombi is configured, the **Media About to be Handled** message includes who requested the item, for example: _'Some Title' (requested by alice) will be handled in 3 days_. Both services are asked when both are configured, and the names are merged. The lookup is scoped to the season or episode for TV content and best-effort by design: if the service is unreachable or the item was not requested there, the requester line is silently omitted and the warning is still sent.
+When Seerr or Ombi is configured, the **Media About to be Handled** message includes who requested the item, for example: _'Some Title' (requested by alice) will be handled in 3 days_. Both services are asked when both are configured, and the names are merged. The lookup is scoped to the season or episode for TV content and best-effort by design: if the service is unreachable or the item was not requested there, the requester line is silently omitted and the warning is still sent.
 :::
 
 ### How messages are grouped and delivered
