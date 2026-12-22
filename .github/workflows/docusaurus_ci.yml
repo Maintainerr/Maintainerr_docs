@@ -15,6 +15,13 @@ on:
 permissions:
   contents: read
 
+# Push deploys run one at a time, so two merges close together cannot leave
+# the older build live. A release or manual run that snapshots a version gets
+# a group of its own, so a newer push can never cancel it while it waits.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'pages' || format('snapshot-{0}', github.run_id) }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
