@@ -45,6 +45,7 @@ The database schema includes support for overlays.
 - a move of the Radarr and Sonarr exclusion-tag settings out of the global settings row and onto each server, as `tagExclusions`, `exclusionTag` and `untagOnUnexclude` columns on `radarr_settings` and `sonarr_settings`. The migration copies each service's settings onto every server of that service, so tagging behaves exactly as it did before the upgrade. Its `down()` does not copy them back.
 - an `overlayScope` collection field that sets how far a show collection's overlay reaches (`show_only`, `show_seasons` or `all`). Existing collections default to `all`, so they keep drawing on every level.
 - an `additionalArrSettingsIds` collection field that lists the other Radarr or Sonarr servers a collection's delete is repeated on. Existing collections default to none.
+- two exclusion fields, `tmdbId` and `path`, that record an excluded movie's TMDB id and file, so the exclusion can follow the movie to a new media server id. Existing exclusions start empty and are filled when a movie rule run the exclusion applies to lists the movie, if the media server reports both. One whose movie gets a new id before that cannot follow it.
 
 No manual database work should be required, but you should still keep a backup of `/opt/data/maintainerr.db` before upgrading and allow startup migrations to complete before using the overlay screens.
 

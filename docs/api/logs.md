@@ -27,6 +27,7 @@ data: {"message":"Collection handler finished","date":"2026-06-05T12:00:00.000Z"
 | Status | Cause                                                                                                                      |
 | ------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `200`  | Stream opened. Headers flush before any work, so later failures close or truncate the stream rather than change the status |
+| `503`  | The server is shutting down. The connection is closed                                                                      |
 
 Level filtering happens before the stream, so it honours the level actually in force. Remember that `LOG_LEVEL` in the environment beats the saved setting.
 

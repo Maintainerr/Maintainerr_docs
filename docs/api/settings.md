@@ -20,12 +20,12 @@ See [API conventions](../API.md#api-conventions) for the rules that apply across
 This is deliberate, because the settings forms have to read a value back in order to save it again. But combined with the API having no authentication, it means anyone who can reach the port can read every credential you have stored. See [Security and Authentication](../Security.md).
 :::
 
-:::warning Never post a masked value back
-There is **no masked-value detection anywhere** on the write side. If you read a body from `GET /api/settings`, which masks, and post it back, the literal mask string is stored over your real secret.
+:::warning Never post a masked value to a per-integration route
+`POST` and `PATCH /api/settings` ignore a value shaped like a mask in any of the ten masked fields (`****`, or `...` with up to three characters on each side, exactly three for the download client password), so a body read from `GET /api/settings` can be sent back and the stored secrets stay. A real secret of that shape has to be set through its own route.
 
-The TMDB and TVDB write routes are the exception, since they validate the key before saving, so a mask fails the check and the stored key survives. Everything else stores whatever it is given.
+The per-integration write routes have no such check and store a mask as the new secret. The TMDB and TVDB write routes are the exception, since they validate the key before saving, so a mask fails the check and the stored key survives.
 
-Read from the per-integration route, not from `GET /api/settings`, when you intend to write the value back.
+Read from the per-integration route, not from `GET /api/settings`, when you intend to write the value back through one.
 :::
 
 ## Response shapes
@@ -54,13 +54,13 @@ This is the backbone read for the whole UI. It returns the full settings row: ap
 | `200` with an empty body | No settings row exists yet                                 |
 | `500`                    | `The settings could not be read`: the database read failed |
 
-Ten fields are masked: the Plex token, the Jellyfin, Emby, Seerr, Ombi, TMDB, TVDB, Tautulli and Tracearr API keys, and the download client password. A value of six characters or fewer becomes `****`, anything longer becomes the first three characters, an ellipsis, then the last three.
+Ten fields are masked: the Plex token, the Jellyfin, Emby, Seerr, Ombi, TMDB, TVDB, Tautulli and Tracearr API keys, and the download client password. Each is trimmed first. A value of six characters or fewer becomes `****`, anything longer becomes the first three characters, an ellipsis, then the last three.
 
 :::caution Two secrets are not masked here
 `apikey`, the Maintainerr API key itself, and `download_client_username` are returned in the clear.
 :::
 
-This response cannot be safely round-tripped. See the warning above.
+Blank and unset nullable fields read as `null`, except a masked field of only whitespace, which reads as `****`. The response adds `revision`, a hash of the stored settings with the ten masked fields left out. The body can be sent back to `POST` or `PATCH /api/settings`. See the warning above.
 
 ### `POST /api/settings`
 
@@ -70,15 +70,19 @@ Every field is optional, and an absent field is left as-is. Accepted fields incl
 
 `id` and `telemetryEnabled` are deliberately rejected. Telemetry has its own route.
 
-| Status                     | Cause                                                                                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `201`                      | Success, **and every in-band failure below**                                                                                                             |
-| `400`                      | Validation failed, such as a URL with no `http://` or `https://` scheme                                                                                  |
-| `201` with `status: "NOK"` | `No settings found to update`, `Update failed, invalid CRON value was found`, `Authenticate with Plex before saving Plex server settings.`, or `Failure` |
+A `null` leaves the stored value as an absent field does, since each service is cleared through its own route. `revision`, `applicationTitle`, `applicationUrl`, `locale`, `metadata_provider_preference`, `download_client_fallback_ratio` and the two cron fields do not accept `null`, which fails validation. A `null` `media_server_type` unselects the media server only once its key or token is gone.
+
+A body that carries `revision`, or a `null` in any field but `media_server_type` and `download_client_type`, is refused unless its `revision` matches the stored settings, so a body read before a later change cannot undo it.
+
+| Status                     | Cause                                                                                                                                                                                                                                                                            |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `201`                      | Success, **and every in-band failure below**                                                                                                                                                                                                                                     |
+| `400`                      | Validation failed, such as a URL with no `http://` or `https://` scheme                                                                                                                                                                                                          |
+| `201` with `status: "NOK"` | `No settings found to update`, `The settings changed since this body was read, or it has no revision; read them again and send the change once more.`, `Update failed, invalid CRON value was found`, `Authenticate with Plex before saving Plex server settings.`, or `Failure` |
 
 Saving re-initialises the media server adapter, Seerr, Tautulli, the download client and the internal client, re-times the collection handler cron job if its schedule changed, and re-times the rules cron job the same way.
 
-Some normalisation runs on **every** save, even one that touches unrelated fields: the Plex hostname is trimmed, lowercased and stripped of a scheme prefix, `plex_ssl` is forced on for an `https://` hostname or port 443 and off for `http://`, and the Seerr and Tautulli URLs are lowercased. Trailing slashes are stripped from service URLs rather than rejected.
+Some normalisation runs on **every** save, even one that touches unrelated fields: the Plex hostname is trimmed, lowercased and stripped of a scheme prefix, `plex_ssl` is forced on for an `https://` hostname or port 443 and off for `http://`, and the scheme and host of the Seerr and Tautulli URLs are lowercased, while the rest of the URL keeps its case. Trailing slashes are stripped from service URLs rather than rejected.
 
 :::danger This route can change your active media server
 `media_server_type` is accepted here, so a client can flip the active media server through this route and **bypass everything `POST /api/settings/media-server/switch` does**: no data is cleared, the old server's credentials are not nulled, and no adapter is torn down.
@@ -98,7 +102,7 @@ Identical to `POST /api/settings` in body, behaviour and side effects. This is t
 | -------------------------- | -------------------------------------- |
 | `200`                      | Success, and every in-band failure     |
 | `400`                      | Validation failed                      |
-| `200` with `status: "NOK"` | Same four messages as the `POST` route |
+| `200` with `status: "NOK"` | Same five messages as the `POST` route |
 
 Unknown keys are stripped rather than rejected. The same media server type trap applies.
 
@@ -498,7 +502,7 @@ Radarr, Sonarr and Sportarr are configured as lists of instances, and the four r
 
 **The list route** returns every configured instance as `id`, `serverName`, `url` and `apiKey`, with the **API key in cleartext**. If the list cannot be read from the database it answers `500` with `The server list could not be read`.
 
-**The create and update routes** take `serverName`, `url` and `apiKey`, all required. The URL is **forced to lowercase** when stored, which breaks an instance behind a case-sensitive reverse proxy path. Credentials are stored verbatim and unverified, so test first if you want verification. Duplicate names and URLs are allowed.
+**The create and update routes** take `serverName`, `url` and `apiKey`, all required. Only the scheme and host of the URL are lowercased when stored. The path and any credentials in the URL keep their case. Credentials are stored verbatim and unverified, so test first if you want verification. Duplicate names and URLs are allowed.
 
 **The update route** is a full replace, not a partial update, and the id in the path wins over any id in the body. It has no existence check: updating an id that does not exist **creates a row with that id** rather than failing.
 
@@ -1236,17 +1240,17 @@ No torrents are touched. Afterwards the file-deleting `*arr` actions stop attemp
 
 **Probe a download client URL and credentials, without saving.**
 
-| Status                     | Cause                                                                                                                                                                                                                                                                     |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `201` with `status: "OK"`  | Connected. `message` is the selected client's version                                                                                                                                                                                                                     |
-| `201` with `status: "NOK"` | `Invalid username or password`, the qBittorrent Web UI IP-whitelist message, the Transmission `rpc-whitelist` or `rpc-host-whitelist` message, `Unexpected response from the download client. Verify the URL points to the selected client API.`, or a connection failure |
-| `400`                      | Validation failed                                                                                                                                                                                                                                                         |
+| Status                     | Cause                                                                                                                                                                                                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `201` with `status: "OK"`  | Connected. `message` is the selected client's version                                                                                                                                                                                                                                                                           |
+| `201` with `status: "NOK"` | `Invalid username or password`, `Invalid API key` for a rejected qBittorrent API key, the qBittorrent Web UI IP-whitelist message, the Transmission `rpc-whitelist` or `rpc-host-whitelist` message, `Unexpected response from the download client. Verify the URL points to the selected client API.`, or a connection failure |
+| `400`                      | Validation failed                                                                                                                                                                                                                                                                                                               |
 
 :::caution The body is the whole settings schema
 `download_client_delete_data` and `download_client_fallback_ratio` are required even for a pure connection test. Omitting them is a `400`.
 :::
 
-This logs in to the instance you name, which creates a session there.
+With a username and password this logs in to the instance you name, which creates a session there. A qBittorrent API key is sent with each request instead, with no login.
 
 ## Telemetry
 

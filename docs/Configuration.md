@@ -237,11 +237,11 @@ Maintainerr supports qBittorrent and Transmission. Pick the client first, then e
 Maintainerr matches downloads by the hash recorded in the Radarr/Sonarr download history, so point it at the **same qBittorrent instance Radarr/Sonarr use as their download client**, with the Web UI enabled (qBittorrent 4.3.4 or newer). Media grabbed through a different qBittorrent, or through a Usenet or other download client, won't be found and is left untouched.
 :::
 
-| Setting  | Description                                                                                                                               |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| URL      | The base URL of your qBittorrent WebUI, such as `http://localhost:8080` or `https://qbittorrent.example.com`                              |
-| Username | The qBittorrent WebUI username. Leave blank if the WebUI bypasses authentication (e.g. _Bypass authentication for clients on localhost_). |
-| Password | The qBittorrent WebUI password. Leave blank if authentication is bypassed.                                                                |
+| Setting  | Description                                                                                                                                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| URL      | The base URL of your qBittorrent WebUI, such as `http://localhost:8080` or `https://qbittorrent.example.com`                                                                                                                                                          |
+| Username | The qBittorrent WebUI username. Leave blank if the WebUI bypasses authentication (e.g. _Bypass authentication for clients on localhost_), or when you use an API key.                                                                                                 |
+| Password | The qBittorrent WebUI password, or an API key (qBittorrent 5.2 or newer, found under Options → WebUI → API Key). With an API key and a blank Username, Maintainerr sends the key with every request instead of logging in. Leave blank if authentication is bypassed. |
 
 ### Transmission
 

@@ -228,7 +228,7 @@ Log retention is governed by the collection's `keepLogsForMonths` setting and a 
 | `sortOrder` | query          | No       | `asc` or `desc`                                                           |
 | `size`      | query, integer | No       | Page size, default `25`. No upper bound                                   |
 
-Returns `totalSize` plus `items`, each an exclusion row with a `mediaData` object attached.
+Returns `totalSize` plus `items`, each an exclusion row with a `mediaData` object attached. A row whose item the media server does not return comes without `mediaData`, and sorts last when `sort` is set.
 
 | Status                   | Cause                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------- |
@@ -266,7 +266,7 @@ Request body has a required `collection` object and an optional `media` array:
 
 Required inside `collection` are `type`, `libraryId`, `title`, `isActive` and `arrAction`. `arrAction` must be the **number**, not the name: `0` delete, `1` unmonitor and delete all, `2` unmonitor and delete existing, `3` unmonitor, `4` do nothing, `5` delete show if empty, `6` unmonitor show if empty, `7` change quality profile.
 
-The action must be one the collection's `*arr` can take for its `type`. Without an `*arr` server only `0` and `4` are accepted, and an `*arr` of the other kind, such as Sonarr on a movie collection, accepts none. A valid `arrAction` the collection cannot take is a `400` naming the supported actions.
+The action must be one the collection's `*arr` can take for its `type`. Without an `*arr` server only `0` and `4` are accepted, and an `*arr` of the other kind, such as Sonarr on a movie collection, accepts none. A valid `arrAction` the collection cannot take is a `400` naming the supported actions. On a movie collection with a Radarr server, `2` is also accepted and stored as sent, and Radarr runs it as `0`, without the additional servers.
 
 | Status | Cause                                                                                                                   |
 | ------ | ----------------------------------------------------------------------------------------------------------------------- |
@@ -293,18 +293,19 @@ No events are emitted by this route, so no "media added" notification is sent.
 
 Same field shape as the create route's `collection` object, but `id` is required, along with `type`, `libraryId`, `title`, `isActive` and `arrAction`. `arrAction` is checked as on the create route, against the stored `*arr` servers for any you leave out.
 
-| Status                   | Cause                                                 |
-| ------------------------ | ----------------------------------------------------- |
-| `200`                    | Saved. The body is the saved row under `dbCollection` |
-| `200` with an empty body | Anything threw                                        |
-| `400`                    | Validation failed, or `arrAction` is not supported    |
+| Status | Cause                                                                                                      |
+| ------ | ---------------------------------------------------------------------------------------------------------- |
+| `200`  | Saved. The body is the saved row under `dbCollection`                                                      |
+| `400`  | Validation failed, or `arrAction` is not supported                                                         |
+| `500`  | `Failed to update the collection`: the update failed, for example because no media server is configured    |
+| `502`  | The linked media server collection could not be verified, and the update would change it. Nothing is saved |
 
 :::warning Destructive
 Changing `type`, `libraryId`, `manualCollection` or `manualCollectionName` **deletes the linked collection on your media server**, or, when a sibling rule group shares it, strips this collection's items out of it. The link is then cleared.
 
 Local membership rows survive, and the next add recreates the server collection and re-syncs them. The media server collection itself is not recoverable, though Maintainerr rebuilds an equivalent one.
 
-If the media server cannot be reached, nothing is pushed and the link is kept on purpose.
+If the linked collection cannot be verified, for example because the media server cannot be reached, a `PUT` that changes `type`, `libraryId`, `manualCollection`, `mediaServerId`, or a manual collection's `manualCollectionName` is refused with `502` and nothing is saved. Any other update is saved, and the link is kept with nothing pushed.
 :::
 
 :::danger An omitted field can trigger that teardown
@@ -319,7 +320,7 @@ There is no existence check and no `404`. A `PUT` with an id that does not exist
 
 Sending `keepInMaintainerrOnly` does nothing. It is stripped from the body, and the stored value is what decides whether metadata is pushed.
 
-`additionalArrSettingsIds` is stripped the same way, here and on the create route, since only the rule group save validates it. A `PUT` that switches the collection to a different `*arr` clears the stored list, because its ids name servers of the old one.
+`additionalArrSettingsIds` is stripped the same way, here and on the create route, since only the rule group save validates it. A `PUT` keeps the stored list only when the collection can use it both before and after the update, with the same `*arr`: action `0` on a movie collection whose only `*arr` is Radarr, or on a show collection whose only `*arr` is Sonarr. Any other `PUT` clears it, so the servers do not come back when the action is set back to `0`.
 
 An empty or whitespace `sortTitle` is stored as null.
 

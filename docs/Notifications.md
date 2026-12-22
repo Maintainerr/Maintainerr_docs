@@ -81,21 +81,23 @@ You'll need to create a Discord webhook for your channel. Follow Discord's guide
 
 Send notifications via SMTP email.
 
-| Parameter         | Required | Description                           |
-| ----------------- | -------- | ------------------------------------- |
-| Email From        | Yes      | Sender email address                  |
-| Sender Name       | Yes      | Display name for the sender           |
-| Email To          | Yes      | Recipient email address               |
-| SMTP Host         | Yes      | SMTP server hostname                  |
-| SMTP Port         | Yes      | SMTP server port (usually 587 or 465) |
-| Secure            | No       | Use implicit TLS                      |
-| Ignore TLS        | No       | Disable TLS entirely                  |
-| Require TLS       | No       | Always use STARTTLS                   |
-| Auth User         | No       | SMTP authentication username          |
-| Auth Pass         | No       | SMTP authentication password          |
-| Allow Self Signed | No       | Accept self-signed certificates       |
-| PGP Key           | No       | PGP public key for encryption         |
-| PGP Password      | No       | Password for PGP key                  |
+| Parameter         | Required | Description                                                                                       |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| Email From        | Yes      | Sender email address                                                                              |
+| Sender Name       | Yes      | Display name for the sender                                                                       |
+| Email To          | Yes      | Recipient email address                                                                           |
+| SMTP Host         | Yes      | SMTP server hostname                                                                              |
+| SMTP Port         | Yes      | SMTP server port (usually 587 or 465)                                                             |
+| Secure            | No       | Use implicit TLS                                                                                  |
+| Ignore TLS        | No       | Disable TLS entirely                                                                              |
+| Require TLS       | No       | Always use STARTTLS                                                                               |
+| Auth User         | No       | SMTP authentication username                                                                      |
+| Auth Pass         | No       | SMTP authentication password                                                                      |
+| Allow Self Signed | No       | Accept self-signed certificates                                                                   |
+| PGP Key           | No       | Armored PGP key the email is encrypted to. Paste the whole key                                    |
+| PGP Password      | No       | Passphrase of the PGP key. With it, the key must be the private key, and the email is also signed |
+
+If a PGP key is set but cannot be used, for example a public key given with a password, or a wrong password, the email is not sent and **Test** shows why.
 
 ### Gotify
 

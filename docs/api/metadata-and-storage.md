@@ -275,9 +275,10 @@ Seven event types are emitted:
 | `collection_handler.progressed`                             | `type`, `time`, `totalCollections`, `totalMediaToHandle`, `processedMedias`, `processedCollections`, and `processingCollection` with `name`, `processedMedias` and `totalMedias` |
 | `rule_handler_queue.status_updated`                         | `type`, `time`, and `data` with `processingQueue`, `executingRuleGroupId`, `pendingRuleGroupIds` and `queue`                                                                     |
 
-| Status | Cause                                                                         |
-| ------ | ----------------------------------------------------------------------------- |
-| `200`  | Headers flush as soon as the handler runs. There is no other reachable status |
+| Status | Cause                                                 |
+| ------ | ----------------------------------------------------- |
+| `200`  | Headers flush as soon as the handler runs             |
+| `503`  | The server is shutting down. The connection is closed |
 
 Send a `Last-Event-ID` header to ask for a replay of buffered events. Replay is best effort: at most 100 events are buffered, they expire after 5 minutes, and ids restart from 1 on every process start. A client reconnecting after a restart normally holds an id higher than any new id, so its backlog is silently skipped. When no replay happens the server may instead resend the most recent event if it is under 5 seconds old, which can duplicate an event the client already has.
 
