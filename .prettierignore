@@ -6,7 +6,7 @@ node_modules/
 # Lockfile (managed by npm)
 package-lock.json
 
-# Frozen documentation snapshots — created by `docusaurus docs:version`.
+# Frozen documentation snapshots, created by `docusaurus docs:version`.
 # These mirror past releases and should stay byte-stable, so we don't reformat them.
 versioned_docs/
 versioned_sidebars/
