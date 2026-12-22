@@ -139,6 +139,10 @@ An exclusion tied to one specific collection / rule group only applies there. Ot
 
 Adding a global exclusion removes that item's existing collection-specific exclusions, and the confirmation dialog lists which ones it will drop. If you later remove the global exclusion, those narrower exclusions are not restored automatically.
 
+A movie exclusion can follow the movie when the media server gives it a new id, for example after its file is replaced. This needs the movie's TMDB id and file, which Maintainerr records when the exclusion is made and when a movie rule run the exclusion applies to lists the movie. A movie rule run then moves a global exclusion, or one of its own rule group, to the one listed movie with the same TMDB id in the same folder, once Maintainerr can confirm the old id is gone. If the media server still returns the old id, the exclusion stays on it. While Maintainerr cannot tell, or cannot make the move safely, for example while the old id is still in a collection, the run neither adds that movie to the collection nor handles it.
+
+When Maintainerr knows the item's media type, the `Exclusions` tab lists an exclusion whose item the media server does not return by its file name, or its id when no file is recorded, with an `Unavailable` badge, so you can remove it. Maintainerr keeps a movie exclusion whose movie is gone. Other exclusions are removed by the daily `Rule Maintenance` task once the media server confirms their item is gone.
+
 When media carries a global exclusion, an `EXCL` badge sits in the bottom-left corner of the card, on the `Overview` and on a collection's own pages. Hover or tap the card to read its title and summary and the badge is hidden along with the rest of the artwork.
 
 Collections also have a dedicated `Exclusions` view. Open a collection, then switch to the `Exclusions` tab to review everything excluded from that collection, sort the list, and open the same media test flow from the collection context.

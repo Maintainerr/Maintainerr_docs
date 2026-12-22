@@ -406,7 +406,8 @@ When you use Radarr or Sonarr disk space properties, Maintainerr may also ask yo
 - `Remaining disk space`, `Total disk space` and `Remaining disk space (%)` rules can target a specific configured path instead of assuming a single global root folder.
 - The path list is populated from the selected Radarr or Sonarr server.
 - For `Total disk space` and `Remaining disk space (%)`, the path list only offers paths where the server can report an accurate total size. A path you saved earlier stays selected.
-- With `Aggregate (all paths)`, `Remaining disk space (%)` is the free space of every disk the server reports added together, as a share of their combined size. If any of them is marked as having no reliable total size, or their total sizes add up to zero or less, the value is unknown.
+- With `Aggregate (all paths)`, `Remaining disk space (%)` is the free space of every disk the server reports added together, as a share of their combined size.
+- `Total disk space` and `Remaining disk space (%)` have no value when a disk they read is marked as having no reliable total size, or reports a total of zero or less. With `Aggregate (all paths)`, that means any disk the server reports. A rule that compares against a disk space property with no value does not match.
 
 ### Per-user watch statistics
 

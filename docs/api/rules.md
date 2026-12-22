@@ -145,7 +145,7 @@ The body is **not** schema-validated. Unknown fields pass through, and missing o
 | `502`  | `No libraries could be read from the media server. Check its connection in the settings.`       |
 | `503`  | Credentials are not saved, the adapter failed to start, or a media server switch is in progress |
 
-Validation covers a lot: every rule after the first needs an operator, values must exist on the selected server and their types must match, an action must be supported for the type, a collection cannot be managed by both Sonarr and Sportarr, `arrAction` must be one the collection's `*arr` can take for its media type (only `0` delete and `4` do nothing without one, and none at all for an `*arr` of the other kind, such as Sonarr on a movie collection), `deleteAfterDays` must be a whole number from `0` to `36500`, rules for a given `*arr` need that server selected, a disk target path is only allowed on disk space rules, a username is only allowed on per-user properties and must actually exist on the media server, and the library must exist.
+Validation covers a lot: every rule after the first needs an operator, values must exist on the selected server and their types must match, an action must be supported for the type, a collection cannot be managed by both Sonarr and Sportarr, `arrAction` must be one the collection's `*arr` can take for its media type (only `0` delete and `4` do nothing without one, none at all for an `*arr` of the other kind, such as Sonarr on a movie collection, and also `2` for Radarr on a movie collection, which it runs as `0`), `deleteAfterDays` must be a whole number from `0` to `36500`, rules for a given `*arr` need that server selected, a disk target path is only allowed on disk space rules, a username is only allowed on per-user properties and must actually exist on the media server, and the library must exist.
 
 On an update, a rejected `arrAction` is caught before the membership wipe described below, so the collection loses nothing.
 
@@ -390,7 +390,7 @@ There is no route that dumps every exclusion.
 `parent` records the id the original exclusion request **entered through**, not the structural parent. A season excluded directly stores its own id as `parent`, so querying by the show id will not surface it.
 :::
 
-`type` can be null on exclusions created before the column existed. Maintainerr backfills those at startup, but only when the media server is reachable.
+`type` can be null on exclusions created before the column existed, or while their item could not be read. The daily `Rule Maintenance` task fills it in when the media server passes its connection test and returns the item, and removes the exclusion instead when the server confirms the item is gone. Until then the row is left out of `GET /api/collections/exclusions/{id}/content/{page}`, which feeds a collection's `Exclusions` tab.
 
 ### `POST /api/rules/exclusion`
 
