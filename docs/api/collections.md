@@ -27,10 +27,10 @@ Only **handle** touches media files. Everything else is membership and bookkeepi
 
 Every membership row carries an `addDate`, set to the day the item was added. The collection handler acts on an item once `addDate` is at least `deleteAfterDays` in the past.
 
-:::danger A null deleteAfterDays means "due immediately"
-The handler reads a missing `deleteAfterDays` as `0`, so **every member of such a collection is due right now**. If that collection's action is a delete action, the next run deletes those files.
+:::caution A null deleteAfterDays means no leaving date
+With no `deleteAfterDays`, the handler skips the collection, so none of its members is ever due, as the UI shows with no leaving date. A collection whose action changes the quality profile is the exception: it needs no `deleteAfterDays`, and each member is due as soon as it joins, whatever value is stored.
 
-Note this disagrees with the UI, which shows no leaving date at all for the same value. Set `deleteAfterDays` explicitly on any collection whose action deletes.
+`0` is a value like any other: in an active collection whose action is not "do nothing", **every member whose `addDate` is not in the future is due at the next run**. With a delete action, that run can permanently delete those files.
 :::
 
 Adding an item starts its timer from that day. Removing and re-adding it restarts the timer from scratch.
@@ -99,7 +99,7 @@ Same filters as `GET /api/collections`, but instead of a two-item preview every 
 
 This never contacts the media server, so unlike `GET /api/collections` it cannot be emptied by an unconfigured one. It returns no artwork and no media metadata, only the membership rows.
 
-Compute a leaving date as `addDate` plus `deleteAfterDays`, treating a null `deleteAfterDays` as "no leaving date". Remember the handler does not use that convention and treats null as `0`.
+Compute a leaving date as `addDate` plus `deleteAfterDays`, treating a null `deleteAfterDays` as "no leaving date", as the handler does. On a collection whose action changes the quality profile, an item is due as soon as it joins, whatever `deleteAfterDays` holds.
 
 :::caution No paging and no cap
 This is the only route that returns full membership for every collection at once. On a large install it serialises essentially the entire membership table in one response.
@@ -278,9 +278,9 @@ The response is an empty `201` whether it worked or not, and the new id is not r
 :::
 
 :::danger deleteAfterDays: null becomes 0
-`deleteAfterDays` is coerced, and an explicit JSON `null` becomes `0`, which the handler treats as "due immediately". Omitting the field stores no value, which the handler **also** treats as `0`.
+`deleteAfterDays` is coerced, and an explicit JSON `null` becomes `0`. In an active collection whose action is not "do nothing", every member whose `addDate` is not in the future is then due at the next handler run. Combined with `arrAction: 0`, that run can delete media.
 
-Combined with `arrAction: 0`, that arms media deletion on the next handler run. Always set `deleteAfterDays` explicitly.
+Omitting the field stores no value, and the handler then skips the collection, unless its action changes the quality profile. Always set `deleteAfterDays` explicitly.
 :::
 
 A collection created here has no rule group, so nothing will ever add to or remove from it automatically, but the handler still acts on its members once the timer elapses.
@@ -314,7 +314,7 @@ The change comparison runs against the **raw body**, not the merged result. On a
 Send the full object, including every field you want unchanged.
 :::
 
-This is a full replace, not a partial update. Omitted optional keys keep their stored value, but an explicit `null` overwrites.
+This is a full replace, not a partial update. Omitted optional keys keep their stored value, but an explicit `null` overwrites. `deleteAfterDays` is coerced as on the create route, so an explicit `null` stores `0`.
 
 There is no existence check and no `404`. A `PUT` with an id that does not exist **creates** a collection instead of failing.
 
