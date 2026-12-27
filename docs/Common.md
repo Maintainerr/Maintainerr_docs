@@ -46,6 +46,8 @@ There is not a reliable fix yet. The issue usually originates from your media se
 If your media server has a metadata refresh or rematch option for the affected item, you can try that, but it is not guaranteed to resolve the problem.
 :::
 
+Maintainerr also checks those ids against the item's year on the media server. A provider that finds the id and gives a release year within one year of the item's confirms the ids. When a provider gives a year more than one year off, no other configured provider confirms them, and no two providers agree on another year, the ids are rejected: the item has no Radarr, Sonarr, Seerr or Ombi values, and the log says `Rejected direct provider IDs`. A wrong year or a wrong match on the media server is the usual cause. When the item or the provider that finds the id has no year, the ids are taken without this check.
+
 ## Deleting Items
 
 **Problem:** I set `Take action after days` to `0`, but nothing is being removed.

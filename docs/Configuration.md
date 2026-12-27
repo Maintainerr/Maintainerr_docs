@@ -33,6 +33,8 @@ These settings are OK for most installations.
 
 You need to configure one media server: Plex, Jellyfin, or Emby. Multiple media servers are not supported simultaneously. Pick it on the media server card under `Services`; that page also holds its connection settings.
 
+Give Maintainerr an address of the media server that has no login page in front of it. When a web page answers instead of the media server, such as the sign-in page of a reverse proxy, Maintainerr counts the request as failed.
+
 ## Plex
 
 Plex can be used as your media server connection.
@@ -319,6 +321,8 @@ Tracearr's configuration is required to use its watch history parameters in rule
 Tracearr does not backfill media-server history. Rules see the plays Tracearr recorded after it was connected to your media server, plus any history it imported, for example from Tautulli.
 
 Maintainerr takes the oldest play Tracearr has for your server, imported plays included, as the start of its history, and logs it as `Tracearr history starts at <date>` when that history loads for a rule run. An item added to your media server before that date, with no plays on that Tracearr server, could have been watched before Tracearr's history begins. The Tracearr properties that apply to it read as unknown, so neither `not exists` nor `before` matches it, and Maintainerr keeps it. For those items, use your media server's own properties, such as `Newest episode view date`, which have no such cutoff.
+
+Tracearr keeps a play under the media server's id of the item. A movie that was removed and added again gets a new id, so the plays of its earlier copy stay behind. When a copy of a movie was played and the media server no longer has it, or has it only in its trash, every other copy of that movie that has not been watched reads as unknown in the Tracearr properties, a copy that was in the library all along included. A rule skips it then, and Maintainerr keeps it, until a play of that copy counts as viewed. Maintainerr finds the other copies by their TMDB, IMDb or TVDB id, or by title unless their ids differ.
 :::
 
 | Setting         | Description                                                                                                           |

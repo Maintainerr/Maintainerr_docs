@@ -13,7 +13,7 @@ hide:
 
 :::
 
-Maintainerr exposes 226 HTTP endpoints. Every one of them is documented in the pages below, grouped by area.
+Maintainerr exposes 228 HTTP endpoints. Every one of them is documented in the pages below, grouped by area.
 
 ## Endpoints by area
 
@@ -22,8 +22,8 @@ Maintainerr exposes 226 HTTP endpoints. Every one of them is documented in the p
 | [Settings](./api/settings.md)                                 | 78        | Every integration's connection settings, connection tests, the media server switch |
 | [Rules](./api/rules.md)                                       | 29        | Rule groups, execution, exclusions, community rules, YAML import and export        |
 | [Overlays](./api/overlays.md)                                 | 28        | Overlay settings, processing runs, templates, fonts and images                     |
-| [Collections](./api/collections.md)                           | 25        | Collections, membership, bulk media actions, handling, posters, logs               |
-| [Media server](./api/media-server.md)                         | 23        | Libraries, items, search, watch state, users, media server collections             |
+| [Collections](./api/collections.md)                           | 26        | Collections, membership, bulk media actions, handling, posters, logs               |
+| [Media server](./api/media-server.md)                         | 24        | Libraries, items, search, watch state, users, media server collections             |
 | [Notifications](./api/notifications.md)                       | 8         | Agents, configurations, rule group links, test sends                               |
 | [App and health](./api/app-and-health.md)                     | 7         | App status, time zone, releases, health probes, task status                        |
 | [Logs](./api/logs.md)                                         | 6         | Log stream, log files, log level settings                                          |

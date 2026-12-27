@@ -1494,6 +1494,43 @@ paths:
                   type: object
       tags:
         - MediaServer
+  /api/media-server/meta/{id}/storage:
+    get:
+      operationId: MediaServerController_getStorageSummary
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The size and number of files of the item, a show or season added up from its episodes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  complete:
+                    type: boolean
+                    description: False when a file or a size is missing; sizeBytes is a minimum then.
+                  allFilesListed:
+                    type: boolean
+                    description: False when a version came without its files; fileCount is a minimum then.
+                  sizeBytes:
+                    type: number
+                    nullable: true
+                    description: Total size in bytes, or null when no size is known.
+                  fileCount:
+                    type: number
+                    description: Number of files. Files with the same path count once.
+        '404':
+          description: The item could not be read.
+        '500':
+          description: A season or episode list could not be read.
+      summary: Add up the size and number of files of an item
+      tags:
+        - MediaServer
   /api/media-server/search/{query}:
     get:
       operationId: MediaServerController_searchContent
@@ -2825,6 +2862,27 @@ paths:
       responses:
         '201':
           description: ''
+      tags:
+        - Collections
+  /api/collections/{id}/handle:
+    post:
+      operationId: CollectionsController_handleOneCollection
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: The collection handler run for this collection was started.
+        '400':
+          description: The id is not an integer.
+        '404':
+          description: Collection not found.
+        '409':
+          description: The collection handler is already running.
+      summary: Start the collection handler run for one collection
       tags:
         - Collections
   /api/collections/schedule/update:

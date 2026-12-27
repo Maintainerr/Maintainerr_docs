@@ -85,7 +85,7 @@ Send notifications via SMTP email.
 | ----------------- | -------- | ------------------------------------------------------------------------------------------------- |
 | Email From        | Yes      | Sender email address                                                                              |
 | Sender Name       | Yes      | Display name for the sender                                                                       |
-| Email To          | Yes      | Recipient email address                                                                           |
+| Email To          | Yes      | Recipient email address. Separate several with a comma or a semicolon, not a space                |
 | SMTP Host         | Yes      | SMTP server hostname                                                                              |
 | SMTP Port         | Yes      | SMTP server port (usually 587 or 465)                                                             |
 | Secure            | No       | Use implicit TLS                                                                                  |

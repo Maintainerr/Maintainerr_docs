@@ -882,7 +882,7 @@ The date when the last episode was added to the Jellyfin item.
 #### Last episode aired at
 
 :::info
-The original air date of the last episode added to Jellyfin.
+The original air date of the last episode added to Jellyfin. Also available on Emby, where it is the latest original air date among the show's or season's episodes, and a season or episode list that cannot be read leaves the value unknown for that run.
 
 :::
 
@@ -893,7 +893,7 @@ The original air date of the last episode added to Jellyfin.
 #### Last episode aired at (season)
 
 :::info
-The air date of the last episode in the season. Only available at the episode level.
+The air date of the last episode in the season. Only available at the episode level. Also available on Emby, where an episode list that cannot be read leaves the value unknown for that run.
 
 :::
 
@@ -2380,6 +2380,17 @@ The number of times the selected Plex user has viewed the Plex item (according t
 - Availability: movies, shows, seasons, episodes
 - Type: number
 
+#### Watch time (minutes)
+
+:::info
+The total watch time, in minutes, of every Plex user together (according to Tautulli). This counts played minutes, not only completed views.
+
+:::
+
+- Key: Tautulli.watchTime
+- Availability: movies, shows, seasons, episodes
+- Type: number
+
 #### Watch time by user (minutes)
 
 :::info
@@ -2511,6 +2522,17 @@ The number of times the selected user has viewed the item (according to Tracearr
 :::
 
 - Key: Tracearr.viewCountByUser
+- Availability: movies, shows, seasons, episodes
+- Type: number
+
+#### Watch time (minutes)
+
+:::info
+The total watch time, in minutes, of every user together (according to Tracearr). This counts played minutes, not only completed views.
+
+:::
+
+- Key: Tracearr.watchTime
 - Availability: movies, shows, seasons, episodes
 - Type: number
 
@@ -2675,6 +2697,19 @@ The number of times the selected Jellyfin user has viewed the item (according to
 :::
 
 - Key: Streamystats.viewCountByUser
+- Availability: movies, shows, episodes
+- Type: number
+
+#### Watch time (minutes)
+
+:::info
+The total watch time, in minutes, of every Jellyfin user together (according to Streamystats). This counts played minutes, not only completed views.
+
+Streamystats records nothing against a season, so this property is unavailable for seasons. If Maintainerr cannot read the item's Streamystats details, the value is treated as unknown.
+
+:::
+
+- Key: Streamystats.watchTime
 - Availability: movies, shows, episodes
 - Type: number
 

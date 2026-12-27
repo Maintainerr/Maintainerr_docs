@@ -40,6 +40,8 @@ This is not the same envelope as the `status` and `code` one used elsewhere. And
 
 Each group carries `id`, `name`, `description`, `libraryId`, `isActive`, `collectionId`, `useRules`, `dataType`, `ruleHandlerCronSchedule`, plus nested `rules`, `notifications` and `collection`.
 
+A movie group that has no `dataType` of its own, as one made by a very old version and never saved since, gets `movie` at startup. A show group like that keeps `null`.
+
 | Status                   | Cause                                  |
 | ------------------------ | -------------------------------------- |
 | `200`                    | The list                               |
@@ -131,7 +133,7 @@ This counts every row with no filtering, so it will not agree with the length of
 
 **Create a rule group, its collection and its rules.**
 
-The body is a rule group object. Required are `libraryId`, `name`, `description`, `dataType` and `rules`. It also accepts `isActive`, `useRules`, `ruleHandlerCronSchedule`, `notifications` (only each entry's `id` is used), and a nested `collection` block carrying `deleteAfterDays`, `manualCollection`, `manualCollectionName`, `visibleOnRecommended`, `visibleOnHome`, `keepLogsForMonths`, `sortTitle`, `mediaServerSort`, `overlayEnabled`, `overlayTemplateId` and `overlayScope`.
+The body is a rule group object. Required are `libraryId`, `name`, `description` and `rules`. In a TV library an omitted `dataType` means `show`. It also accepts `isActive`, `useRules`, `ruleHandlerCronSchedule`, `notifications` (only each entry's `id` is used), and a nested `collection` block carrying `deleteAfterDays`, `manualCollection`, `manualCollectionName`, `visibleOnRecommended`, `visibleOnHome`, `keepLogsForMonths`, `sortTitle`, `mediaServerSort`, `overlayEnabled`, `overlayTemplateId` and `overlayScope`.
 
 `overlayScope` is `show_only`, `show_seasons` or `all`, and defaults to `all`. Only a show collection reads it.
 
@@ -145,7 +147,7 @@ The body is **not** schema-validated. Unknown fields pass through, and missing o
 | `502`  | `No libraries could be read from the media server. Check its connection in the settings.`       |
 | `503`  | Credentials are not saved, the adapter failed to start, or a media server switch is in progress |
 
-Validation covers a lot: every rule after the first needs an operator, values must exist on the selected server and their types must match, an action must be supported for the type, a collection cannot be managed by both Sonarr and Sportarr, `arrAction` must be one the collection's `*arr` can take for its media type (only `0` delete and `4` do nothing without one, none at all for an `*arr` of the other kind, such as Sonarr on a movie collection, and also `2` for Radarr on a movie collection, which it runs as `0`), `deleteAfterDays` must be a whole number from `0` to `36500`, rules for a given `*arr` need that server selected, a disk target path is only allowed on disk space rules, a username is only allowed on per-user properties and must actually exist on the media server, and the library must exist.
+Validation covers a lot: every rule after the first needs an operator, values must exist on the selected server and their types must match, an action must be supported for the type, a collection cannot be managed by both Sonarr and Sportarr, `arrAction` must be one the collection's `*arr` can take for its media type (only `0` delete and `4` do nothing without one, none at all for an `*arr` of the other kind, such as Sonarr on a movie collection, and also `2` for Radarr on a movie collection, which it runs as `0`), `deleteAfterDays` must be a whole number from `0` to `36500`, in a TV library `dataType` must be `show`, `season` or `episode`, rules for a given `*arr` need that server selected, a disk target path is only allowed on disk space rules, a username is only allowed on per-user properties and must actually exist on the media server, and the library must exist.
 
 On an update, a rejected `arrAction` is caught before the membership wipe described below, so the collection loses nothing.
 
@@ -157,7 +159,7 @@ The stored group defaults `useRules` to `true`, but the rule rows are only writt
 
 Some values you send are deliberately overruled: `cleanupLeftoverFolders` is forced off unless the chosen action can actually strand a folder, `forceSeerr` is forced off for an episode collection, and `keepInMaintainerrOnly` is forced off for a manual collection. `dataType` only matters for a TV library, since a movie library always produces a movie collection.
 
-`additionalArrSettingsIds`, a top-level field like `arrAction`, lists other Radarr or Sonarr server ids that repeat the collection's delete, for a second copy such as a 4K one. Send an array of integers, or `null` or nothing to clear it, so omitting it on an update clears the stored list. Anything else is a `400`. It only applies when the action is delete (`arrAction: 0`, which is also what an omitted or `null` `arrAction` means) on a movie collection with only a Radarr server, or a show collection with only a Sonarr server, and is cleared to `null` for anything else. The collection's own server and duplicates are dropped, and a remaining id that is not a server of that `*arr` is a `400`. An id that names no server but was already stored, for example after that server was deleted, is dropped instead.
+`additionalArrSettingsIds`, a top-level field like `arrAction`, lists other Radarr or Sonarr server ids that repeat the collection's delete, for a second copy such as a 4K one. Send an array of integers, or `null` or nothing to clear it, so omitting it on an update clears the stored list. Anything else is a `400`. It only applies when the action is delete (`arrAction: 0`, which is also what an omitted or `null` `arrAction` means on a create) on a movie collection with only a Radarr server, or a show collection with only a Sonarr server, and is cleared to `null` for anything else. The collection's own server and duplicates are dropped, and a remaining id that is not a server of that `*arr` is a `400`. An id that names no server but was already stored, for example after that server was deleted, is dropped instead.
 
 ### `PUT /api/rules`
 
@@ -165,22 +167,27 @@ Some values you send are deliberately overruled: `cleanupLeftoverFolders` is for
 
 Same body as the create route plus a required `id`. It is not schema-validated either.
 
-| Status | Cause                                                                              |
-| ------ | ---------------------------------------------------------------------------------- |
-| `200`  | Updated                                                                            |
-| `400`  | A validation check failed, or `id` is missing                                      |
-| `404`  | `Rule group not found`                                                             |
-| `500`  | The collection could not be saved, or the save failed                              |
-| `502`  | The media server's library list could not be read                                  |
-| `503`  | Credentials are not saved, the adapter failed to start, or a switch is in progress |
+An omitted or `null` `dataType` keeps the stored one, read as `show` in a TV library when the group has none, while a movie library always gives `movie`. An omitted or `null` `arrAction` keeps the stored action, which is then checked against the rest of the update as a sent one would be. In a TV library, a `dataType` other than `show`, `season` or `episode` is a `400`, unless the group is stored with it and stays in the same library.
+
+| Status | Cause                                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------------------------- |
+| `200`  | Updated                                                                                                          |
+| `400`  | A validation check failed, or `id` is missing                                                                    |
+| `404`  | `Rule group not found`                                                                                           |
+| `500`  | The collection could not be saved, the save failed, or `The collection of the rule group could not be read`      |
+| `502`  | The media server's library list could not be read                                                                |
+| `502`  | `Could not take this collection out of the media server collection it shares with another rule group`. See below |
+| `503`  | Credentials are not saved, the adapter failed to start, or a switch is in progress                               |
 
 :::warning Destructive: changing four fields wipes membership and exclusions
 If `dataType`, `libraryId`, `manualCollection` or `manualCollectionName` differs from what is stored, Maintainerr treats it as a change of identity and, before saving anything:
 
 - **deletes every membership row** for the collection,
 - **deletes every exclusion scoped to this rule group**,
-- releases the collection on the media server, deleting an automatic one outright, or removing just this collection's items from one a sibling group shares. A manual collection is left alone,
+- releases the collection on the media server, deleting an automatic one outright, or removing just this collection's items from one a sibling group shares. A manual collection is left alone, unless another rule group uses it too. Then this group's items that no other group holds are taken out, keeping what was added by hand when the other groups are all automatic,
 - clears the link.
+
+The update is refused with that `502` when the media server does not take this group's items out of a collection that another rule group of the same kind shares, or, for a manual collection, any other rule group. A manual collection whose other rule groups cannot be looked up is refused the same way, even when it is gone from the media server. The group then keeps its settings, its membership rows and its link, while items the media server did take out stay out of the shared collection. After a failed removal, the update goes through only when Maintainerr then confirms that the collection is gone from the media server.
 
 **None of that is recoverable.** The collection is rebuilt from scratch by the next run, and the exclusions have to be recreated by hand.
 
@@ -214,14 +221,14 @@ Deactivating a group by sending `isActive: false` drops its cron job and removes
 :::warning Destructive
 Deletes the rule group, its rules and its notification links, **and its whole collection**: every membership row, the entire collection log, and every exclusion scoped to this group. The stored collection poster is deleted from disk, and overlays are reverted first.
 
-On your media server, an automatic linked collection is **deleted**. One shared with a sibling group has only this collection's items removed. A manual collection is left alone, since it is yours.
+On your media server, an automatic linked collection is **deleted**. One shared with a sibling group has only this collection's items removed. A manual collection is left alone, since it is yours. When another rule group uses it too, the items this group's rule added are taken out of it, unless another group holds them, and what was added by hand stays.
 
 **None of this is reversible.** Recreating the rule group starts from an empty collection. Global exclusions survive.
 
 No media files are deleted and nothing leaves your library.
 :::
 
-If the media server refuses the delete, **nothing at all** is removed and the group stays intact so you can fix the server setting and retry.
+If the media server refuses the delete, or does not take those items out, the group stays intact, with its rules, membership rows and link, so you can fix the server setting and retry. Items the media server did take out of a shared collection stay out, and Maintainerr drops its pending-removal records for them.
 
 Any queued or in-flight run for the group is cancelled.
 
@@ -356,7 +363,7 @@ Response on success is `code: 1` and a `result` array. Each entry carries `media
 This only reports whether the item matches. It never changes collection membership.
 
 :::caution Read-only, but not free
-To see live data it **flushes shared caches process-wide**: the Seerr, Tautulli, Streamystats and every Radarr, Sonarr and Sportarr cache, plus this item's metadata entry.
+To see live data it **flushes shared caches process-wide**: the Seerr, Tautulli, Streamystats and every Radarr, Sonarr and Sportarr cache, the whole Emby cache, plus this item's metadata entry.
 
 A concurrent or subsequent rule run then has to re-fetch everything. This is also not serialised against the execution lock, so it can run during a rule run.
 :::

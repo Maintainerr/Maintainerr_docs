@@ -141,6 +141,8 @@ Response:
 
 Prefer `includedByRule` and `manualMembershipSource` over `isManual`, which is a derived mirror. A row can be **both** rule-owned and manual at once.
 
+A `manualMembershipSource` of `automatic` marks an item that only an automatic rule group's rule put into the custom collection. Maintainerr writes such rows while at least two custom rule groups share the collection. The handler never acts on such a row while `includedByRule` is not `true`, and it has no leaving date. It becomes this group's own when its rule matches the item or the item is added by hand.
+
 `sizeBytes` is filled in lazily and is null for freshly added items. There is no paging, so a large collection returns every row in one response.
 
 ### `GET /api/collections/media/count`
@@ -351,14 +353,14 @@ The response can never tell you whether it worked. An unknown id changes nothing
 | --------- | ------- | -------- | ------------------------- |
 | `id`      | integer | Yes      | Maintainerr collection id |
 
-| Status                     | Cause                                                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `200` with `status: "OK"`  | Deactivated                                                                                                                                            |
-| `200` with `status: "NOK"` | The collection is shared with another rule group and its items could not be taken out, so nothing changed. Or something threw, including an unknown id |
-| `400`                      | `id` is not an integer                                                                                                                                 |
+| Status                     | Cause                                                                                                                                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `200` with `status: "OK"`  | Deactivated                                                                                                                                                                                                                           |
+| `200` with `status: "NOK"` | The collection is shared with another rule group and its items could not be taken out, so Maintainerr kept the collection as it was, though items the media server did take out stay out. Or something threw, including an unknown id |
+| `400`                      | `id` is not an integer                                                                                                                                                                                                                |
 
 :::warning Destructive
-Despite the name, this is not a reversible pause. It **deletes every membership row** for the collection, and deletes the collection on your media server, or removes this collection's items from one shared with a sibling rule group.
+Despite the name, this is not a reversible pause. It **deletes every membership row** for the collection, and deletes the collection on your media server, or removes this collection's items from one shared with a sibling rule group. A custom collection stays on the media server. When another rule group uses it too, the items this group's rule added are taken out of it, unless another group holds them.
 
 **Membership cannot be restored.** Calling activate afterwards only flips the flags: the collection comes back empty and stays empty until the next rule run rebuilds it.
 
@@ -388,7 +390,7 @@ Request body:
 :::warning Destructive
 Deletes the Maintainerr collection row and, by cascade, **its rule group**, along with that group's rules, its notification links, all membership rows and the whole collection log. Deleting a collection therefore deletes its rule.
 
-It also deletes the collection on your media server, reverts any overlays it applied by restoring original posters, and deletes the stored custom poster file from disk.
+It also deletes the collection on your media server, reverts any overlays it applied by restoring original posters, and deletes the stored custom poster file from disk. A custom collection is not deleted. When another rule group uses it too, the items this group's rule added are taken out of it, unless another group holds them.
 
 **None of this is recoverable.** No media files are deleted.
 :::
@@ -630,9 +632,34 @@ The run is fire and forget, so a `201` only means it was accepted. Watch the [ev
 
 The `409` only covers the handler itself. A request during a rule run succeeds and simply queues behind it.
 
-Several things protect an item: rows whose rule evaluation failed on the last run are skipped unless they are manual members, items currently being streamed are deferred to the next run, and excluded items are dropped. Exclusions are the only thing protecting a manually added member.
+Several things protect an item: rows whose rule evaluation failed on the last run, or whose removal the media server did not confirm, are skipped unless they are manual members, rows marked `automatic` are skipped until their own rule matches, items currently being streamed are deferred to the next run, and excluded items are dropped. A manually added member is not skipped for a failed rule evaluation. Once it is due, its exclusions, active playback and, with Sportarr connected, the check right before the action can still hold it back.
 
 If the media server cannot be reached the entire run is skipped.
+
+### `POST /api/collections/{id}/handle`
+
+**Start the collection handler run for one collection only.**
+
+| Parameter | Type    | Required | Description               |
+| --------- | ------- | -------- | ------------------------- |
+| `id`      | integer | Yes      | Maintainerr collection id |
+
+Takes no request body. This is the route behind the `Handle Collection` button on a collection's page.
+
+| Status | Cause                                                              |
+| ------ | ------------------------------------------------------------------ |
+| `201`  | The run was **started**. It does not mean it finished or succeeded |
+| `400`  | `id` is not an integer                                             |
+| `404`  | `Collection not found`                                             |
+| `409`  | `The collection handler is already running`                        |
+
+:::danger Destructive: this deletes media files
+The same run as `POST /api/collections/handle`, limited to this collection: its action runs on every member whose deletion timer has elapsed, with the same effects on files, `*arr` entries, downloads and requests.
+:::
+
+Every protection of the full run applies. A collection the full run skips, because it is inactive, its action is "do nothing", or it has no `deleteAfterDays` and its action is not a quality profile change, is skipped here too, so the run handles nothing.
+
+The `409` covers any handler run, this one included. A scheduled run that falls due while one is going on is skipped.
 
 ### `POST /api/collections/media/handle`
 

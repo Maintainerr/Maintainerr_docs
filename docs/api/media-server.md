@@ -138,7 +138,7 @@ Response:
 }
 ```
 
-Items include the media server's path when that backend provides it. Movies and episodes return the media file; shows and seasons return the folder. Plex listings provide it only for movies and episodes, and Plex seasons have no path. On top of the media server's own fields, this route adds Maintainerr state: `maintainerrExclusionId`, `maintainerrExclusionType` which is `specific` or `global`, `maintainerrIsManual`, and `maintainerrCollections`, the titles of every collection the item belongs to.
+Items include the media server's path when that backend provides it. Movies and episodes return the media file; shows and seasons return the folder. Plex listings provide it only for movies and episodes, and Plex seasons have no path. On top of the media server's own fields, this route adds Maintainerr state: `maintainerrExclusionId`, `maintainerrExclusionType` which is `specific` or `global`, `maintainerrIsManual`, and `maintainerrCollections`, the titles of every collection the item belongs to. The exclusion fields come from an exclusion shown on the item, a global one first when several are: one that covers it, or one made through it, such as a season excluded through its show. `maintainerrIsManual` is `true` when the item was added to a collection by hand.
 
 | Status | Cause                                                                                       |
 | ------ | ------------------------------------------------------------------------------------------- |
@@ -284,8 +284,10 @@ There is no way to tell a missing item from a failed read here.
 
 `path` is the server's own filesystem path for that one item: movies and episodes return the media file, while shows and seasons return the folder. The paged content route and its embedded page in `overview/bootstrap` can also return it; other listing routes do not guarantee it. A Plex season has no path of its own.
 
+Each entry of `mediaSources` can carry `files`, each with an optional `path` and `sizeBytes`. A file path the server gives as a web address, such as the stream of a `.strm` file, is left out of `files`, because it can hold a password. The item's own `path` is passed on as the server gives it. On Jellyfin and Emby, `partCount` can say how many files a video split into parts has; they list only the first of those files. Plex lists them all and leaves `partCount` out.
+
 :::caution Watch fields are per-user and cached
-`viewCount`, `lastViewedAt` and `userRating` are scoped to the single Jellyfin or Emby user Maintainerr is configured with, and are cached for 5 minutes. Do not use them to drive watch or deletion decisions. Use `GET /api/media-server/meta/{id}/seen` for that.
+`viewCount`, `lastViewedAt` and `userRating` are scoped to the single Jellyfin or Emby user Maintainerr is configured with, and are cached for 5 minutes. `viewCount` is `0` for an item without plays, on Jellyfin and Emby when the server sends that user's play data. Do not use them to drive watch or deletion decisions. Use `GET /api/media-server/meta/{id}/seen` for that.
 :::
 
 ### `GET /api/media-server/meta/{id}/children`
@@ -362,6 +364,8 @@ Response:
 
 A `Global` entry with no `targetPath` means a global exclusion. Other entries name a rule group's collection and link to it. The `(5d left)` suffix is the remaining countdown, computed at request time from the item's add date and the collection's delete-after days, so it changes between calls.
 
+An `excludedFrom` entry with `onOtherItem: true` names a collection exclusion that covers only another season or episode of the item's show, not the item itself. The media details modal leaves those entries out, while the confirmation of a global exclusion still lists them among the exclusions it replaces.
+
 | Status | Cause                                                                          |
 | ------ | ------------------------------------------------------------------------------ |
 | `200`  | The details, including two empty arrays when the item has no Maintainerr state |
@@ -372,6 +376,40 @@ Exclusion matching is two-sided, which is how an episode inherits its show's exc
 :::caution Fails soft in a way that changes the answer
 If the media server cannot resolve the item, the lookup falls back to the item id alone. A show-level or season-level exclusion then silently disappears from the response and you get an empty `excludedFrom` rather than an error.
 :::
+
+### `GET /api/media-server/meta/{id}/storage`
+
+**Add up the size and the number of files of an item, reading every season of a show.**
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `id`      | path | Yes      | Item id     |
+
+Response:
+
+```json
+{
+  "complete": true,
+  "allFilesListed": true,
+  "sizeBytes": 2147483648,
+  "fileCount": 1
+}
+```
+
+| Field            | Description                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `complete`       | `false` when a file or a size is missing from what the server listed. `sizeBytes` is a minimum then |
+| `allFilesListed` | `false` when a version came without its files. `fileCount` is a minimum then                        |
+| `sizeBytes`      | Total size in bytes, or `null` when no size is known                                                |
+| `fileCount`      | Number of files. Files with the same path count once, such as one file that holds two episodes      |
+
+| Status | Cause                                                      |
+| ------ | ---------------------------------------------------------- |
+| `200`  | The summary                                                |
+| `404`  | `Media item {id} could not be read`, for a failed read too |
+| `500`  | A season or episode list could not be read                 |
+
+A movie or an episode is summed from its own files. A show or a season reads its episodes one season at a time, so on a large show this takes a while. This is what the `Calculate` button in the media details modal calls.
 
 ## Users
 
