@@ -105,8 +105,8 @@ General info about the rule. Some of the information specified here will be show
 | Media server action         | Delete media from your media server directly. Only applicable when no \*arr server is selected.                                                                                                                                                                                                                                                                                                                                             |
 | Do nothing action           | No action will be taken on the media in this collection.                                                                                                                                                                                                                                                                                                                                                                                    |
 | Active                      | If inactive, the rule won't run                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Show on library recommended | Show the rule's collection on the library recommended screen                                                                                                                                                                                                                                                                                                                                                                                |
-| Show on home                | Show the rule's collection on the home screen                                                                                                                                                                                                                                                                                                                                                                                               |
+| Show on library recommended | Plex only. Show the rule's collection on the library recommended screen, a custom collection too                                                                                                                                                                                                                                                                                                                                            |
+| Show on home                | Plex only. Show the rule's collection on the home screen, a custom collection too                                                                                                                                                                                                                                                                                                                                                           |
 | Add list exclusions         | Prevent \*arr import lists from re-adding media that has been removed by Maintainerr                                                                                                                                                                                                                                                                                                                                                        |
 | Tag this content            | Tag matching movies (Radarr) or shows (Sonarr) with a tag named after this rule group while they are in the collection, removed when they leave. Only shown for movie collections with a Radarr server selected, or whole-show collections with a Sonarr server selected.                                                                                                                                                                   |
 | Media deleted after days    | Amount of days media will live in the collection before deletion. A whole number from 0 to 36500.                                                                                                                                                                                                                                                                                                                                           |
@@ -181,6 +181,8 @@ Each \*arr action affects three independent things: whether the movie or series 
 
 Season delete actions unmonitor the season in Sonarr and delete its episode files one at a time via `DELETE /episodefile/{id}`. The season folder and its sidecars are stranded because only the files are removed. The series folder is untouched unless the show itself is also deleted.
 
+`Unmonitor and delete season + delete show if empty` deletes the show once it has no episode files left. With Seerr or Ombi set up, and the season's number and the TMDB id Maintainerr stored with the season known, it keeps the show while either one still has a request for another of its seasons, or cannot say whether it has one. It looks for those requests under that TMDB id and under the show's TMDB id in Sonarr. Without Seerr or Ombi, or when the stored TMDB id or the season's number is missing, it deletes the show only once the show has ended.
+
 #### Sonarr episode actions
 
 | Action                       | Episode/season/show record                | File    | Folder                                               |
@@ -199,6 +201,10 @@ Sportarr runs alongside Sonarr and Radarr; you can configure all three at once. 
 - League rules can delete an entire league, unmonitor it while keeping files, or change its quality profile.
 - Season rules can unmonitor a season and delete its event files, or unmonitor it while keeping files.
 - Event rules can delete an event file, or unmonitor the event while keeping its file.
+
+A Sportarr action goes by the league the show is matched to when the action runs, so a match you corrected on the media server counts at once. `Force delete Seerr request` and `Force delete Ombi request` then use only the TMDB id of that match, so they remove nothing for a league that has none.
+
+With Sportarr connected, Maintainerr reads each item of a show library and its show again right before it acts on them, in every collection over a show library, Sonarr ones included. Nothing is done if either cannot be read at that moment, if their ids, title, year, air date, season or episode number, or path differ from what Maintainerr last read, or if the item is excluded by then: it stays in the collection, counts as failed for that run, and the log says why. The next run tries again. A season or episode the media server no longer has is taken out of every collection that still lists it, without running the action. For a whole show it no longer has, the action can still run, through the ids Maintainerr already holds for the show. A Sonarr action also skips a show that has no TVDB, TMDB or IMDb id, such as one matched to a league by Sportarr's own id only, and the log asks you to check that show.
 
 :::warning
 Disabling an active rule group does not empty its linked collection. Existing tracked items stay there until the rule group is re-enabled or deleted.
@@ -242,6 +248,10 @@ The per-card count therefore mixes rule-owned items with these shared manual row
 
 :::
 
+A rule group without `Custom collection` fills the same collection when its name matches the custom collection's name. A custom rule group never takes in what only that group's rule put there as its own. When two or more custom rule groups share the collection, they list such an item but do not handle it: it has no countdown there, and the Calendar, overlays, the `Media About to be Handled` notification and the reclaimable space on the Storage page leave it out. It becomes a custom rule group's own once that group's rule matches it or someone adds it by hand, and its countdown starts then. An item a custom rule group already holds as a manual member stays one, and is handled as such.
+
+Deleting a custom rule group that shares its collection takes the items its rule added out of the collection, unless another rule group holds them too. What was added by hand stays. If the media server does not take them out, the rule group is not deleted. Changing such a group's library, media type or custom collection takes its items out of the shared collection first. If the media server does not take them out, the save is refused, and the group keeps its settings and its items.
+
 To drain items from a shared custom collection, re-enable the rule group that originally added them, change its criteria so it matches nothing, and run it. As noted in the warning above, disabling an active rule group by itself does not empty its linked collection.
 
 ## Adding rules
@@ -249,6 +259,8 @@ To drain items from a shared custom collection, re-enable the rule group that or
 Adding a rule is done by using the _Add_ button next to a section title. If the button is not available, it means your current rule isn't finished yet.
 
 A rule consists of at least 4 values. If the `second value` contains a custom value, a `custom value` parameter will also pop up.
+
+A `second value` that the rule group's media type does not offer, for example after a change from shows to seasons, counts as missing. The rule stays incomplete until you pick another one. Going back to the old media type brings the choice back.
 
 Every rule after the very first rule in a group requires an explicit `AND` or `OR` operator. The editor keeps that rule incomplete until you choose one, and the API rejects a save with `Operator is required for every rule after the first.` The first rule of the whole group does not have an operator.
 
@@ -263,6 +275,8 @@ Every rule after the very first rule in a group requires an explicit `AND` or `O
 ### Sections
 
 A section is a group of rules. Rules inside a section combine with the previous rule in that same section by using each rule's operator. The first rule of every later section carries the section-combine operator that combines that whole section with the previous section's result. The first rule of the whole group is the only rule without an operator.
+
+The editor leaves a rule out of the save while it is incomplete, or when its Radarr, Sonarr or Sportarr server is no longer selected. When that is the first rule of a section, the next rule takes over the section-combine operator.
 
 ### Adding new sections
 
@@ -417,6 +431,7 @@ Tautulli, Tracearr, and Streamystats each offer three properties that count one 
 - The list holds the usernames your media server reports. If you enter a name it does not report, Maintainerr refuses to save the rule. On Plex the list comes from Plex.tv, which can spell an account differently from the server's own list.
 - If Maintainerr cannot find the saved username on a later rule run, it treats the value as unknown for that item instead of reading it as `0` or "never watched". So renaming or deleting that account stops the rule from matching, rather than making it match your whole library.
 - `Watch time by user (minutes)` counts every minute played, not only finished views.
+- `Watch time (minutes)` adds up the same minutes for every user together, so it needs no `User` field.
 - On Tautulli and Tracearr, the view count and last view date only count plays that reach the watched percentage, including a collection's `Watched percent override`. Streamystats has no such setting, so its view count counts every play session.
 - Maintainerr removes the username when you upload a rule to the community list, because it names someone in your household and would match nobody on anyone else's install. Pick a user again after importing a rule like this.
 

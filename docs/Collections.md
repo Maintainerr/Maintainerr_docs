@@ -13,7 +13,8 @@ When the specified amount of days that media must live in the collection is pass
 Collection handling is a batch process that runs every 12 hours. You can manually trigger it with the `Handle Collections` button on the Collections page.
 This runs each collection's configured action (such as delete, unmonitor, or do nothing), but it does not remove items from collections on its own.
 
-     If a rule-managed item is still in the collection but its most recent rule evaluation failed, Maintainerr skips the automatic handling action for that item until the rule can be evaluated cleanly again. Manually added items are still eligible for handling, unless an exclusion covers them. That means an exclusion for this collection or a global one, and excluding a show or season covers everything inside it.
+     A collection's own page has a `Handle Collection` button that does the same for that collection only. Items that are not due yet, postponed, excluded, or playing stay. The button is missing on an inactive collection, on one with `Do nothing`, and on one without `Take action after days`, unless its action changes the quality profile. While a handling run is going on the button is off, and a scheduled run that falls due meanwhile is skipped.
+     If a rule-managed item is still in the collection but its most recent rule evaluation failed, Maintainerr skips the automatic handling action for that item until the rule can be evaluated cleanly again. The same goes for an item the rule no longer matches when the media server did not confirm its removal: it stays in the collection and is skipped until the removal succeeds or the rule matches it again. Manually added items are still eligible for handling, unless an exclusion covers them. That means an exclusion for this collection or a global one, and excluding a show or season covers everything inside it.
      When a delete-style action removes files, Maintainerr also prunes that media from any other Maintainerr-managed collections that still list it. This prevents already-deleted items from being re-processed while Jellyfin or Emby are still catching up on their next library scan.
      After a Radarr, Sonarr, or Sportarr delete that removes files, Maintainerr also asks the media server to rescan that item's folder so the orphan disappears sooner. This uses the media server's own path, so unlike leftover-folder cleanup it does not need a matching bind mount or path mapping in the Maintainerr container.
      If eligible media is actively being streamed, Maintainerr defers it to the next collection-handler run instead of acting on it mid-playback. This is a best-effort snapshot taken once per run, so playback that starts later is only protected on the following pass.
@@ -46,6 +47,10 @@ Turning the custom sort back off does not restore Plex's previous order automati
 
 A `Studio` sort is available on those two views and on a collection's `Exclusions` tab, on Plex, Jellyfin, and Emby.
 
+On those views, `Least Watched` starts with the items that have no plays, on Plex, Jellyfin, and Emby. The counts are those of the account Maintainerr uses on your media server, so an item another user played can still come first.
+
+`Recently Added` on a collection's `Media` tab, offered when the collection has no `Take action after days`, lists the newest members first. `Recently Excluded` on its `Exclusions` tab lists the newest exclusions first.
+
 ## Calendar and overlays
 
 Collections power additional Maintainerr views beyond cleanup.
@@ -58,7 +63,7 @@ For overlay setup and behavior, see [Overlays](./Overlays.md).
 
 Maintainerr can store one custom poster per Maintainerr-managed collection and push it to the current media server. The stored file survives normal collection recreation, so you don't need to re-upload artwork after Plex, Jellyfin, or Emby drops a collection and Maintainerr creates it again.
 
-The poster picker is available in the rule group's edit modal once the collection exists in Maintainerr.
+The poster picker is available in the rule group's edit modal once the collection exists in Maintainerr, so a cloned rule group gets it after its first save.
 
 - Uploads accept JPEG, PNG, or WebP up to 500 KB. The image is normalized to JPEG before being stored.
 - The poster is pushed to the media server immediately on upload when the collection has a live media-server id. If the live push fails or the collection has no live id yet, the local file is still kept and pushed automatically when Maintainerr next recreates the collection.
@@ -143,7 +148,7 @@ A movie exclusion can follow the movie when the media server gives it a new id, 
 
 When Maintainerr knows the item's media type, the `Exclusions` tab lists an exclusion whose item the media server does not return by its file name, or its id when no file is recorded, with an `Unavailable` badge, so you can remove it. Maintainerr keeps a movie exclusion whose movie is gone. Other exclusions are removed by the daily `Rule Maintenance` task once the media server confirms their item is gone.
 
-When media carries a global exclusion, an `EXCL` badge sits in the bottom-left corner of the card, on the `Overview` and on a collection's own pages. Hover or tap the card to read its title and summary and the badge is hidden along with the rest of the artwork.
+When media carries a global exclusion, an `EXCL` badge sits in the bottom-left corner of the card, on the `Overview` and on a collection's own pages. Hover or tap the card to read its title and summary and the badge is hidden along with the rest of the artwork. The badge shows on the excluded item and everything inside it. When you excluded seasons or episodes through their show, the show carries it too, but its other seasons and episodes do not.
 
 Collections also have a dedicated `Exclusions` view. Open a collection, then switch to the `Exclusions` tab to review everything excluded from that collection, sort the list, and open the same media test flow from the collection context.
 
@@ -165,13 +170,21 @@ For collection items that are still eligible for action, the media details modal
 
 This button is only shown when the collection has a real action configured and the item is not already excluded or manually added.
 
+### Media details
+
+The media details modal has a `Files and Storage` panel: the item's size, its number of files and its path, with a button that copies the path. A movie or an episode shows its own files. For a show or a season, click `Calculate` to add up its episodes. `At least` in front of a number means the media server did not list every file or size, so the real total can be higher. Files with the same path count once, such as one file that holds two episodes. A path the media server gives as a web address, such as the stream of a `.strm` file, is never shown, because it can hold a password.
+
+When Tautulli, Tracearr or Streamystats is set up, the modal also shows its watch statistics for the item. `Show all N users` lists everyone who played it, past the first five. Streamystats also shows the total watch time, and counts an episode as played, and a season as started, as soon as anyone has played part of it.
+
 ### Data syncing from media server
 
 If media is added to the collection outside of Maintainerr, it will be added to the associated Maintainerr collection. These manually added items will be ignored by the rule processor. This is separate from the `Custom collection` option, which controls whether Maintainerr owns the collection itself.
 
 If you delete media from the collection outside of Maintainerr, it will be removed from the corresponding Maintainerr collection. However, if the media still matches your rules, it will be re-added to the collection in subsequent rule processing cycles.
 
-If a media-server add or remove does not return an answer, Maintainerr keeps the change pending and reconciles it later. It does not immediately treat an unanswered add as a manual member.
+If a media-server add or remove does not return an answer, Maintainerr keeps the change pending and reconciles it later. It does not immediately treat an unanswered add as a manual member. When an automatic rule group made the add, neither does another rule group that uses the same collection: the item counts as the adding group's until that group's next run.
+
+When a custom collection was deleted on the media server, its rule group keeps its members as they are. Emby answers a read of a deleted collection with its libraries, which Maintainerr counts as a failed read, so it never takes them in. The daily `Rule Maintenance` task removes any library that is a member of a collection.
 
 ### MANUAL membership badge
 
@@ -182,6 +195,7 @@ A few things to know about MANUAL items:
 - Rules never evict a manual member. A manual item stays in the collection even when it stops matching the rule criteria.
 - **MANUAL does not mean protected.** When the `Media deleted after days` timer expires, the collection handler acts on the item exactly as it would for a rule-owned item. Manual membership only describes how the item entered the collection, not whether it is exempt from the configured action.
 - To make an item rule-owned again, remove it from the collection and re-run the rule. If the item still matches, the next rule run re-adds it as a rule-owned member. Adding the item by hand keeps it MANUAL.
+- In a custom collection that two or more custom rule groups share, an item that only an automatic rule group's rule put there, and that no custom group's rule matches, shows as MANUAL too, but it has no countdown and is not handled. An item a custom group already held as a manual member is still handled. See [Sharing a custom collection across rule groups](./Rules.mdx#sharing-a-custom-collection-across-rule-groups).
 
 ## Leftover folder cleanup
 
@@ -247,6 +261,8 @@ These checks are fail-closed: when in doubt, Maintainerr leaves the folder in pl
 Maintainerr deletes through the media server in two cases: when no \*arr is configured for the collection, and when an \*arr is configured but does not track the item. An item the \*arr does track is left to the \*arr, even when the \*arr holds no files for it. Maintainerr does not fall back to the media server then, even for files the \*arr has no record of, such as ones moved to a folder it does not manage. In both media server cases the leftover-folder cleanup does not run - every fence it needs (root folders, the paths just deleted, the other tracked items' folders) comes from the \*arr. When the option is enabled, Maintainerr logs a line saying the cleanup does not apply.
 
 That is not a gap for Jellyfin and Emby, because they already remove the folder themselves. Deleting an item deletes its containing folder, recursively, sidecars and extras included - not just the media file. In a mixed-folder library (several movies sharing one folder) they delete only the file, which is also correct, because the folder still holds the other movies.
+
+On Emby, Maintainerr reads the item before it deletes it, and never deletes a library as a member of a collection. If Emby does not answer that read, the item stays in the collection and the delete is tried again at the next run.
 
 Plex is not covered: Maintainerr does not clean up after a Plex media-server delete, and makes no claim about what Plex leaves behind.
 
