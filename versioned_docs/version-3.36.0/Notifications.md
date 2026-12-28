@@ -44,11 +44,16 @@ Maintainerr supports several notification types that you can enable for each age
 | Media Handled                 | Confirmation that media has been processed/deleted                                                                                                       |
 | Rule Handling Failed          | Alert when there's an error processing rules                                                                                                             |
 | Collection Handling Failed    | Alert when there's an error processing collections. When Maintainerr can tie the failure to one collection, the message names that collection.           |
+| Rule Run Finished             | Sent once when a rule run is through, also when nothing changed. See the note below.                                                                     |
 | Update Available              | Sent when a newer Maintainerr build is available, naming the current and new version and linking the upgrade guide (see note below).                     |
 
 Infrastructure-level collection failures that happen before Maintainerr can identify a specific collection still send the generic `Collection Handling Failed` message.
 
 Maintainerr checks for a newer build twice a day, and sends `Update Available` on the `latest`, `stable`, and `main` image tags. The `development` tag moves with every merged commit, so it only shows the sidebar update indicator instead of announcing each one. Release notes are linked only when the newer build is a published release.
+
+:::note Rule Run Finished
+One message covers the whole run, however many rule groups ran in it. It goes to every agent that has the type ticked, whether or not the agent is connected to a rule group. The message only says that the run has finished: what it added, removed or failed at has its own types. Nothing is sent when the media server could not be reached at the start of the run, or when the run was stopped before it began.
+:::
 
 :::note Requester in pre-deletion warnings
 When Seerr or Ombi is configured, the **Media About to be Handled** message includes who requested the item, for example: _'Some Title' (requested by alice) will be handled in 3 days_. Both services are asked when both are configured, and the names are merged. The lookup is scoped to the season or episode for TV content and best-effort by design: if the service is unreachable or the item was not requested there, the requester line is silently omitted and the warning is still sent.
@@ -59,6 +64,12 @@ When Seerr or Ombi is configured, the **Media About to be Handled** message incl
 During a collection handling run, `Media Removed from Collection` is collected per collection and sent as one message when the run ends, listing every item that left that collection during the run. This covers items removed after they were handled, items cleaned up because they were gone from the media server, and items pruned from other collections. A rule run reports its own removals in grouped messages while it runs, so those arrive during the run. Emptying a collection by hand is picked up by the next rule run and reported as one message as well.
 
 If a notification service answers with a rate limit, Maintainerr waits the time that service asks for and sends again, up to a minute, instead of dropping the message. Discord messages are cut to Discord's embed limits, so a very long list of items can end in `...`.
+
+### Language
+
+`Notification language` under `Settings -> General` sets the language of the messages, for everyone who gets them. It is separate from the `Display language`, which each browser keeps for itself. Text that is not translated yet is sent in English. See [Translations](./Translations.md).
+
+In a [webhook](#webhook) payload, `{{subject}}`, `{{message}}` and the words for season and episode in `mediaItems` follow this language. Media titles stay as your media server gives them, and `{{notification_type}}`, the ids and the collection name do not change either.
 
 ## Supported Notification Agents
 

@@ -13,7 +13,7 @@ hide:
 
 :::
 
-Maintainerr exposes 228 HTTP endpoints. Every one of them is documented in the pages below, grouped by area.
+Maintainerr exposes 230 HTTP endpoints. Every one of them is documented in the pages below, grouped by area.
 
 ## Endpoints by area
 
@@ -29,7 +29,7 @@ Maintainerr exposes 228 HTTP endpoints. Every one of them is documented in the p
 | [Logs](./api/logs.md)                                         | 6         | Log stream, log files, log level settings                                          |
 | [Seerr](./api/seerr.md)                                       | 6         | Seerr lookups, requester names, request and media deletion                         |
 | [Metadata, storage and events](./api/metadata-and-storage.md) | 6         | Metadata provider lookups, storage metrics, the events stream                      |
-| [Servarr](./api/servarr.md)                                   | 5         | Radarr, Sonarr and Sportarr disk space and quality profiles                        |
+| [Servarr](./api/servarr.md)                                   | 7         | Radarr, Sonarr and Sportarr disk space, quality profiles, links to an item         |
 | [Streamystats](./api/streamystats.md)                         | 2         | Streamystats server info and per-item watch statistics                             |
 | [Watch statistics](./api/watch-statistics.md)                 | 2         | Per-item Tautulli and Tracearr watch statistics                                    |
 | [Ombi](./api/ombi.md)                                         | 1         | Ombi requester names                                                               |
