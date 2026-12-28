@@ -320,7 +320,7 @@ Takes no request body. The response body is always empty, so the status is the o
 | `200`  | Nothing was running. No action taken                                               |
 | `202`  | A stop was **requested**. The queue is cleared and the in-flight group is aborting |
 
-`202` means requested, not stopped. The run stops at its next checkpoint. Poll the status route.
+`202` means requested, not stopped. The run stops at its next checkpoint. A read of the collection's members at the start of the sync is broken off, while a check after an add the media server did not answer can go on for up to 30 seconds. Poll the status route.
 
 Aborting mid-run leaves whatever membership changes were already made in place. There is no rollback, and a collection can be left half-reconciled until the next run.
 

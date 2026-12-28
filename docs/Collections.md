@@ -49,6 +49,8 @@ A `Studio` sort is available on those two views and on a collection's `Exclusion
 
 On those views, `Least Watched` starts with the items that have no plays, on Plex, Jellyfin, and Emby. The counts are those of the account Maintainerr uses on your media server, so an item another user played can still come first.
 
+With [Tracearr](./Configuration.md#tracearr) set up, those views also sort by how often and how long something was played: `Most Played (Tracearr)`, `Least Played (Tracearr)`, `Most Watch Time (Tracearr)` and `Least Watch Time (Tracearr)`. They count every play of every user in Tracearr's history, as of the last rule run that read it. Until a rule has read the history, the sort reads it by itself and uses it for up to a day. An item whose total is not known comes last in both directions, for example one that was added before Tracearr's history begins and has no plays, or a season of a show with a play that names no season. When Tracearr has no history to give, Maintainerr tells you and goes back to the default order. These sorts are never sent to your media server.
+
 `Recently Added` on a collection's `Media` tab, offered when the collection has no `Take action after days`, lists the newest members first. `Recently Excluded` on its `Exclusions` tab lists the newest exclusions first.
 
 ## Calendar and overlays
@@ -107,7 +109,7 @@ Pick an `Action` in the modal:
 - Every action except `Add to collection` can also target `All collections`. An add needs one collection to add to.
 - A show selection can target a show, season, or episode collection, a season selection a season or episode one, and a movie selection a movie collection.
 - On Plex, a collection only holds items from its own library, so the `Collection` list shows that library's collections and an add from another library is refused. Jellyfin and Emby collections take any library, so all of them are offered.
-- You can add search results to a collection too. A search covers every library, so Maintainerr takes the library from the items you picked. On Plex, if they are not all from one library, only the exclusion actions are left.
+- You can add search results and items from the `All` list on the `Overview` to a collection too. Both cover every library, so Maintainerr takes the library from the items you picked. On Plex, if they are not all from one library, only the exclusion actions are left.
 - If your selection mixes media types, no collection can take it, so only `Add exclusion` and `Remove exclusion` are offered.
 - Select exactly one show and you can narrow the action to specific `Seasons`, and from there to specific `Episodes`. The show stays the entry point, so you can still undo the change through the show later.
 - There is no cap on how many items you can select. Maintainerr sends them to the server 25 at a time, so a large selection becomes several requests rather than one.
@@ -120,7 +122,7 @@ Removing media from a collection does not stop your rules from putting it back o
 
 ### Adding
 
-Select the media on the `Overview` page and choose `Add to collection`. Manually added items are ignored by the rule processor and carry a [`MANUAL` badge](#manual-membership-badge).
+Select the media on the `Overview` page and choose `Add to collection`. With more than one library, the library menu there has an `All` option that shows the movies and shows of every library in one list. Manually added items are ignored by the rule processor and carry a [`MANUAL` badge](#manual-membership-badge).
 
 ### Removing
 
@@ -168,11 +170,13 @@ For collection items that are still eligible for action, the media details modal
 - the confirmation dialog tells you which action will run, such as delete, unmonitor, or change quality profile
 - on success, the item is removed from the collection right away
 
-This button is only shown when the collection has a real action configured and the item is not already excluded or manually added.
+This button is only shown when the collection has a real action configured and the item is not excluded. It works on items the rule added and on items you added by hand. Maintainerr refuses it for an item that has been excluded in the meantime, and for one the collection only lists for another rule group. The [check right before an action](./Rules.mdx#the-check-right-before-an-action) applies here too.
 
 ### Media details
 
 The media details modal has a `Files and Storage` panel: the item's size, its number of files and its path, with a button that copies the path. A movie or an episode shows its own files. For a show or a season, click `Calculate` to add up its episodes. `At least` in front of a number means the media server did not list every file or size, so the real total can be higher. Files with the same path count once, such as one file that holds two episodes. A path the media server gives as a web address, such as the stream of a `.strm` file, is never shown, because it can hold a password.
+
+Next to the heading of that panel is a link to the item's own page in Radarr or Sonarr. With several servers there is one link, named after the server, for each one that has the item. A season or an episode links to its show, because Sonarr has no page of its own for those. A server that does not have the item, or does not answer within five seconds, gets no link. The links use the URL saved for the server, without a username or password in it, so they only open where your browser can reach that URL.
 
 When Tautulli, Tracearr or Streamystats is set up, the modal also shows its watch statistics for the item. `Show all N users` lists everyone who played it, past the first five. Streamystats also shows the total watch time, and counts an episode as played, and a season as started, as soon as anyone has played part of it.
 
@@ -182,7 +186,7 @@ If media is added to the collection outside of Maintainerr, it will be added to 
 
 If you delete media from the collection outside of Maintainerr, it will be removed from the corresponding Maintainerr collection. However, if the media still matches your rules, it will be re-added to the collection in subsequent rule processing cycles.
 
-If a media-server add or remove does not return an answer, Maintainerr keeps the change pending and reconciles it later. It does not immediately treat an unanswered add as a manual member. When an automatic rule group made the add, neither does another rule group that uses the same collection: the item counts as the adding group's until that group's next run.
+If a media-server add or remove does not return an answer, Maintainerr keeps the change pending and reconciles it later. After an unanswered add, it first reads the collection once, for up to 30 seconds. When every item without an answer is there, those adds count as answered: the items belong to the rule group that added them, or count as added by hand when you added them. Otherwise Maintainerr does not immediately treat it as a manual member. When an automatic rule group made the add, neither does another rule group that uses the same collection: the item counts as the adding group's until that group's next run.
 
 When a custom collection was deleted on the media server, its rule group keeps its members as they are. Emby answers a read of a deleted collection with its libraries, which Maintainerr counts as a failed read, so it never takes them in. The daily `Rule Maintenance` task removes any library that is a member of a collection.
 

@@ -1,14 +1,14 @@
 ---
 slug: /api/servarr
 title: Servarr API
-description: Radarr, Sonarr and Sportarr disk space and quality profile lookups.
+description: Radarr, Sonarr and Sportarr disk space and quality profile lookups, and links to an item in Radarr or Sonarr.
 ---
 
-Read-only lookups against a configured Radarr, Sonarr or Sportarr instance. The rule editor uses them to fill its disk-path picker and quality-profile dropdown.
+Read-only lookups against a configured Radarr, Sonarr or Sportarr instance. The rule editor uses them to fill its disk-path picker and quality-profile dropdown, and the media details modal to link to an item.
 
 In every path here, `{id}` is the **Maintainerr settings row id** for that instance, not an id from the `*arr` side. Get it from `GET /api/settings/radarr`, `GET /api/settings/sonarr` or `GET /api/settings/sportarr`.
 
-None of these depend on which media server is configured.
+Only the links ask the media server, for the ids of the item. The others do not depend on which media server is configured.
 
 See [API conventions](../API.md#api-conventions) for the rules that apply across the API.
 
@@ -148,3 +148,47 @@ Response carries an extra field the shared profile shape does not declare:
 | `500`  | No Sportarr settings row with that id                                  |
 
 It also fails open, but unlike the Radarr and Sonarr profile routes the failure is logged at warning level, so it is visible at the default log level. Results are cached for 20 minutes rather than an hour, and there is no background refresh: the value simply expires.
+
+## Links to an item
+
+### `GET /api/servarr/radarr/links/{mediaServerId}`
+
+**Return the page of a movie in every configured Radarr that has it.**
+
+| Parameter       | Type   | Required | Description                        |
+| --------------- | ------ | -------- | ---------------------------------- |
+| `mediaServerId` | string | Yes      | The movie's id on the media server |
+
+Response:
+
+```json
+[
+  {
+    "serverId": 1,
+    "serverName": "Radarr",
+    "url": "http://radarr.example.com:7878/movie/12345"
+  }
+]
+```
+
+| Status | Cause                                                      |
+| ------ | ---------------------------------------------------------- |
+| `200`  | The links, or `[]` when no configured Radarr has the movie |
+
+A server that does not have the movie, cannot be reached, or does not answer within five seconds is left out, so an empty array does not prove that no server has it.
+
+`url` is the URL saved for that server plus the path of the movie, without a username or password that the saved URL can hold.
+
+### `GET /api/servarr/sonarr/links/{mediaServerId}`
+
+**Return the page of a show in every configured Sonarr that has it.**
+
+| Parameter       | Type   | Required | Description                       |
+| --------------- | ------ | -------- | --------------------------------- |
+| `mediaServerId` | string | Yes      | The show's id on the media server |
+
+Behaves like the Radarr route, with the path of the series. Pass the id of the show: for a season or episode, that is its parent or grandparent.
+
+| Status | Cause                                                     |
+| ------ | --------------------------------------------------------- |
+| `200`  | The links, or `[]` when no configured Sonarr has the show |

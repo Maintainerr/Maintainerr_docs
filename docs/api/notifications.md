@@ -81,7 +81,8 @@ Response:
   { "title": "Collection Handling Failed", "id": 64 },
   { "title": "Overlay Applied", "id": 256 },
   { "title": "Overlay Reverted", "id": 512 },
-  { "title": "Update Available", "id": 1024 }
+  { "title": "Update Available", "id": 1024 },
+  { "title": "Rule Run Finished", "id": 2048 }
 ]
 ```
 

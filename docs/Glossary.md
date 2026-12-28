@@ -2475,7 +2475,7 @@ Unlike `Tautulli.lastViewedAt`, this ignores the percentage configured in the Ta
 ### Tracearr
 
 :::note
-Tracearr rules are available for all supported media servers. These rule properties only appear when Tracearr is configured. The watched percentage used to decide whether a play counts as "viewed" can be overridden at the collection level using the same `Watched percent override` setting shared with Tautulli. Tracearr does not backfill media-server history, so only watch events recorded after Tracearr was connected to your media server are reflected in these rules.
+Tracearr rules are available for all supported media servers. These rule properties only appear when Tracearr is configured. The watched percentage used to decide whether a play counts as "viewed" can be overridden at the collection level using the same `Watched percent override` setting shared with Tautulli. Tracearr does not backfill media-server history, so only watch events recorded after Tracearr was connected to your media server are reflected in these rules. In the date properties, a session that is still going on counts with the time it started.
 
 The `... by user` properties count one user's viewing instead of everyone's. Selecting one adds a `User` field to the rule. See [Per-user watch statistics](./Rules.mdx#per-user-watch-statistics).
 
@@ -2495,7 +2495,7 @@ List of usernames who have viewed (according to Tracearr) the item.
 #### Users that watched every episode
 
 :::info
-List of usernames who have watched (according to Tracearr) every available episode of the item.
+List of usernames who have watched (according to Tracearr) every available episode of the item. For a regular season, this leaves out specials that Jellyfin lists in it. They count for season 0 and for the whole show.
 
 :::
 
@@ -2594,7 +2594,7 @@ The number of episodes that have been watched (according to Tracearr) for the it
 #### Newest episode view date
 
 :::info
-The date when the newest episode of the item was viewed (according to Tracearr). This rule is only available for shows.
+The date when the newest episode of the item was viewed (according to Tracearr). This rule is only available for shows. It is unknown when something was watched but no watched play has both a season and an episode number.
 
 :::
 
