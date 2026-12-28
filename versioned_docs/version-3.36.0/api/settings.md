@@ -66,7 +66,7 @@ Blank and unset nullable fields read as `null`, except a masked field of only wh
 
 **Merge a partial settings payload over the stored row and re-initialise every dependent client.**
 
-Every field is optional, and an absent field is left as-is. Accepted fields include `applicationTitle`, `applicationUrl`, `apikey`, `media_server_type`, the Plex connection fields, every integration URL and key, `collection_handler_job_cron`, `rules_handler_job_cron`, the download client options, and the `*arr` exclusion tag options.
+Every field is optional, and an absent field is left as-is. Accepted fields include `applicationTitle`, `applicationUrl`, `apikey`, `media_server_type`, the Plex connection fields, every integration URL and key, `collection_handler_job_cron`, `rules_handler_job_cron`, the download client options, the `*arr` exclusion tag options, and `locale`, the language of the notifications. A `locale` Maintainerr has no translations for is saved, and notifications are then sent in English.
 
 `id` and `telemetryEnabled` are deliberately rejected. Telemetry has its own route.
 

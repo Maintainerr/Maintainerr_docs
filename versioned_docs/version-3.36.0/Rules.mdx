@@ -194,6 +194,24 @@ Episode delete actions share the season folder with other episodes, so the folde
 
 Maintainerr first matches a Sonarr episode by the media file when its path identifies one file containing exactly one episode. If there is no unique file match, it falls back to a unique TVDB episode id, then to season and episode numbers or air date. When Sonarr's episode or file list cannot be read, episode-level rules stay unknown and episode actions skip the item rather than risk using the wrong episode. When one file holds several episodes, all of them are unmonitored before the file is deleted, so Sonarr does not download it again. If any of them cannot be unmonitored, the file is kept.
 
+### The check right before an action
+
+Right before Maintainerr acts on an item, it reads the item from the media server again, and for a season or episode its show too. The action is left out when:
+
+- either of them cannot be read at that moment
+- their ids, title, year, air date, season or episode number, or path differ from what Maintainerr last read, for example because you just corrected a match
+- the item is excluded by then
+
+The item then stays in the collection and counts as failed for that run, and the log says why. The collection handler tries again at its next run in which the item is due. What Maintainerr last read is kept for up to five minutes, so an item you just corrected can be held back that long.
+
+:::warning
+The check does not cover every wrong match. When your media server does not give the id an action needs, the action can still go by the one stored when the item joined the collection, and delete the files of the former title. Radarr needs a movie's TMDB id. Sonarr needs the show's TVDB id, and for a season or episode also which show it belongs to. After you correct a match, make sure your media server shows these before an action deletes anything.
+:::
+
+A season or episode the media server no longer has is taken out of every collection that still lists it, without running the action. For a whole movie or show it no longer has, the action can still run, through the ids Maintainerr already holds for it.
+
+A Sonarr action also skips a show that has no TVDB, TMDB or IMDb id, such as one matched to a league by Sportarr's own id only, and the log asks you to check that show.
+
 ### Sportarr actions
 
 Sportarr runs alongside Sonarr and Radarr; you can configure all three at once. Because Plex reports both TV and sports libraries as the same 'show' type, each collection over a show library names a single manager: pick either Sonarr or Sportarr for that collection (not both). Different collections can use different managers, so the same library can have some collections managed by Sonarr and others by Sportarr.
@@ -203,8 +221,6 @@ Sportarr runs alongside Sonarr and Radarr; you can configure all three at once. 
 - Event rules can delete an event file, or unmonitor the event while keeping its file.
 
 A Sportarr action goes by the league the show is matched to when the action runs, so a match you corrected on the media server counts at once. `Force delete Seerr request` and `Force delete Ombi request` then use only the TMDB id of that match, so they remove nothing for a league that has none.
-
-With Sportarr connected, Maintainerr reads each item of a show library and its show again right before it acts on them, in every collection over a show library, Sonarr ones included. Nothing is done if either cannot be read at that moment, if their ids, title, year, air date, season or episode number, or path differ from what Maintainerr last read, or if the item is excluded by then: it stays in the collection, counts as failed for that run, and the log says why. The next run tries again. A season or episode the media server no longer has is taken out of every collection that still lists it, without running the action. For a whole show it no longer has, the action can still run, through the ids Maintainerr already holds for the show. A Sonarr action also skips a show that has no TVDB, TMDB or IMDb id, such as one matched to a league by Sportarr's own id only, and the log asks you to check that show.
 
 :::warning
 Disabling an active rule group does not empty its linked collection. Existing tracked items stay there until the rule group is re-enabled or deleted.

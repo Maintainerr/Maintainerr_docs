@@ -103,14 +103,14 @@ The list is cached for 30 minutes on Jellyfin and Emby, so a newly added library
 
 **Page through a library's items, sorted and annotated with Maintainerr exclusion and collection state.**
 
-| Parameter   | Type           | Required | Description                                                                                         |
-| ----------- | -------------- | -------- | --------------------------------------------------------------------------------------------------- |
-| `id`        | path           | Yes      | Library id. A Plex section key, or a Jellyfin or Emby folder id                                     |
-| `page`      | query, integer | No       | 1-based page number, default `1`. Values below 1 are clamped to 1                                   |
-| `limit`     | query, integer | No       | Items per page, default `50`. **No upper cap**                                                      |
-| `type`      | query          | No       | `movie`, `show`, `season` or `episode`. Not validated: an unrecognised value silently means `movie` |
-| `sort`      | query          | No       | `title`, `airDate`, `rating`, `watchCount`, `studio`, `manual` or `excluded`                        |
-| `sortOrder` | query          | No       | `asc` or `desc`. Defaults to ascending                                                              |
+| Parameter   | Type           | Required | Description                                                                                                                   |
+| ----------- | -------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | path           | Yes      | Library id. A Plex section key, or a Jellyfin or Emby folder id. `all` lists every movie and show library together            |
+| `page`      | query, integer | No       | 1-based page number, default `1`. Values below 1 are clamped to 1                                                             |
+| `limit`     | query, integer | No       | Items per page, default `50`. **No upper cap**                                                                                |
+| `type`      | query          | No       | `movie`, `show`, `season` or `episode`. Not validated: an unrecognised value silently means `movie`                           |
+| `sort`      | query          | No       | `title`, `airDate`, `rating`, `watchCount`, `studio`, `addedAt`, `manual`, `excluded`, `tracearrPlays` or `tracearrWatchTime` |
+| `sortOrder` | query          | No       | `asc` or `desc`. Defaults to ascending                                                                                        |
 
 Response:
 
@@ -140,22 +140,25 @@ Response:
 
 Items include the media server's path when that backend provides it. Movies and episodes return the media file; shows and seasons return the folder. Plex listings provide it only for movies and episodes, and Plex seasons have no path. On top of the media server's own fields, this route adds Maintainerr state: `maintainerrExclusionId`, `maintainerrExclusionType` which is `specific` or `global`, `maintainerrIsManual`, and `maintainerrCollections`, the titles of every collection the item belongs to. The exclusion fields come from an exclusion shown on the item, a global one first when several are: one that covers it, or one made through it, such as a season excluded through its show. `maintainerrIsManual` is `true` when the item was added to a collection by hand.
 
-| Status | Cause                                                                                       |
-| ------ | ------------------------------------------------------------------------------------------- |
-| `200`  | The page                                                                                    |
-| `400`  | `page` or `limit` is not an integer, or `sort` or `sortOrder` is outside its allowed values |
-| `400`  | `Studio sorting is not supported by the configured media server.`                           |
-| `500`  | The page read failed, or the Maintainerr state lookup failed                                |
+| Status | Cause                                                                                                                  |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `200`  | The page                                                                                                               |
+| `400`  | `page` or `limit` is not an integer, or `sort` or `sortOrder` is outside its allowed values                            |
+| `400`  | `Studio sorting is not supported by the configured media server.`                                                      |
+| `500`  | The page read failed, or the Maintainerr state lookup failed                                                           |
+| `502`  | `Tracearr has no play history to sort by`: a Tracearr sort without a history to read, also when Tracearr is not set up |
 
 This route fails closed. A failed page read is a `500`, never an empty page.
 
+With a Tracearr sort, each item carries its totals over every user as `tracearrPlays` and `tracearrWatchTimeMs`. Both are left out when the total is not known, and such items come last in both directions. A play without a season number and season id leaves every season of its show without totals.
+
 :::caution The status sorts walk the whole library
-`sort=manual` and `sort=excluded` are Maintainerr state, not something the media server can sort by. Choosing either makes the server walk the **entire library** in batches, annotate every item, sort the whole set, and only then return your page.
+`sort=manual` and `sort=excluded` are Maintainerr state, and `sort=tracearrPlays` and `sort=tracearrWatchTime` come from Tracearr, so the media server cannot sort by any of them. Choosing one makes the server walk the **entire library** in batches, or all of them for `all`, annotate every item, sort the whole set, and only then return your page.
 
 It stops after 15000 items. Past that the results are silently partial and `totalSize` reports how many items were gathered rather than the library total. Avoid these sorts on large libraries.
 :::
 
-Note that `limit` has no cap and is passed straight through. A `limit` of `0` reaches the backend, where Plex and Emby honour it while Jellyfin substitutes its own default of 100.
+Note that `limit` has no cap. For the sorts the media server does, it is passed straight through: a `limit` of `0` reaches the backend, where Plex and Emby honour it while Jellyfin substitutes its own default of 100. For the four sorts above, Maintainerr applies it itself after sorting, and `0` returns no items.
 
 ### `GET /api/media-server/library/{id}/content/search/{query}`
 
@@ -227,13 +230,14 @@ Response:
 | `200`  | Libraries plus the first page                                                     |
 | `400`  | `limit` is not an integer, or `sort` or `sortOrder` is outside its allowed values |
 | `500`  | The page read failed, or the Maintainerr state lookup failed                      |
+| `502`  | A Tracearr sort without a history to read                                         |
 | `503`  | The library list is unavailable because the server could not be reached           |
 
 There is no way to choose which library is bootstrapped. It is always the first one the media server returned. The embedded page is always filtered to that library's own type, so a show library returns shows and never seasons or episodes.
 
 The embedded content items can include `path`, as described for the paged content route.
 
-A `sort` of `manual` or `excluded` pays the full-library sweep described above, at page load.
+A `sort` of `manual`, `excluded`, `tracearrPlays` or `tracearrWatchTime` pays the full-library sweep described above, at page load.
 
 ### `GET /api/media-server/search/{query}`
 

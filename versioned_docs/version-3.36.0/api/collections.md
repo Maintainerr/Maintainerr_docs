@@ -167,21 +167,22 @@ This counts membership rows, not distinct items. An item in three collections co
 
 **Return one page of a collection's members, with media server metadata attached.**
 
-| Parameter   | Type           | Required | Description                                                                                   |
-| ----------- | -------------- | -------- | --------------------------------------------------------------------------------------------- |
-| `id`        | path, integer  | Yes      | Maintainerr collection id                                                                     |
-| `page`      | path, integer  | Yes      | 1-based page number. Not lower-bounded, so page `0` produces a negative offset                |
-| `sort`      | query          | No       | `title`, `airDate`, `rating`, `watchCount`, `manual`, `excluded`, `studio` or `deleteSoonest` |
-| `sortOrder` | query          | No       | `asc` or `desc`                                                                               |
-| `size`      | query, integer | No       | Page size, default `25`. **No upper bound**                                                   |
+| Parameter   | Type           | Required | Description                                                                                                                                    |
+| ----------- | -------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | path, integer  | Yes      | Maintainerr collection id                                                                                                                      |
+| `page`      | path, integer  | Yes      | 1-based page number. Not lower-bounded, so page `0` produces a negative offset                                                                 |
+| `sort`      | query          | No       | `title`, `airDate`, `rating`, `watchCount`, `addedAt`, `manual`, `excluded`, `studio`, `tracearrPlays`, `tracearrWatchTime` or `deleteSoonest` |
+| `sortOrder` | query          | No       | `asc` or `desc`                                                                                                                                |
+| `size`      | query, integer | No       | Page size, default `25`. **No upper bound**                                                                                                    |
 
 Response is `totalSize` plus `items`, where each item is the membership row plus a `mediaData` object holding the media server metadata.
 
-| Status                   | Cause                                                                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `200`                    | The page                                                                                             |
-| `200` with an empty body | Anything threw, including no media server configured, a switch in progress, or an unreachable server |
-| `400`                    | `id`, `page` or `size` is not an integer, or `sort` or `sortOrder` is outside its allowed values     |
+| Status                   | Cause                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `200`                    | The page                                                                                                  |
+| `200` with an empty body | Anything else threw, including no media server configured, a switch in progress, or an unreachable server |
+| `400`                    | `id`, `page` or `size` is not an integer, or `sort` or `sortOrder` is outside its allowed values          |
+| `502`                    | `Tracearr has no play history to sort by`: a Tracearr sort without a history to read                      |
 
 :::caution Two sorting paths with different costs and different totals
 Omitting `sort`, or using `deleteSoonest`, pages in the database and is cheap.
@@ -235,14 +236,15 @@ Returns `totalSize` plus `items`, each an exclusion row with a `mediaData` objec
 | Status                   | Cause                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------- |
 | `200`                    | The page, including an empty one when no rule group is linked to the collection |
-| `200` with an empty body | The read threw, including an unreachable or unconfigured media server           |
+| `200` with an empty body | Anything else threw, including an unreachable or unconfigured media server      |
 | `400`                    | A path or query parameter failed validation                                     |
+| `502`                    | A Tracearr sort without a history to read                                       |
 
 The type filter widens deliberately. A season rule group also lists show exclusions, and an episode rule group also lists show and season exclusions, because a parent exclusion suppresses its children. Global exclusions always appear.
 
-`sort=manual` and `sort=excluded` are accepted but do nothing here, because this route does not attach that state.
+The values that `sort=manual`, `sort=excluded` and the Tracearr sorts go by are not part of `mediaData`.
 
-Listing an exclusion is not the same as applying it. Exclusions only take effect on the next rule run.
+Listing an exclusion is not the same as applying it. An exclusion keeps rules from adding the item again, and keeps the collection's action from running on it while it is still a member.
 
 ## Creating and changing collections
 
@@ -632,7 +634,7 @@ The run is fire and forget, so a `201` only means it was accepted. Watch the [ev
 
 The `409` only covers the handler itself. A request during a rule run succeeds and simply queues behind it.
 
-Several things protect an item: rows whose rule evaluation failed on the last run, or whose removal the media server did not confirm, are skipped unless they are manual members, rows marked `automatic` are skipped until their own rule matches, items currently being streamed are deferred to the next run, and excluded items are dropped. A manually added member is not skipped for a failed rule evaluation. Once it is due, its exclusions, active playback and, with Sportarr connected, the check right before the action can still hold it back.
+Several things protect an item: rows whose rule evaluation failed on the last run, or whose removal the media server did not confirm, are skipped unless they are manual members, rows marked `automatic` are skipped until their own rule matches, items currently being streamed are deferred to the next run, and excluded items are dropped. A manually added member is not skipped for a failed rule evaluation. Once it is due, its exclusions, active playback and the [check right before the action](../Rules.mdx#the-check-right-before-an-action) can still hold it back.
 
 If the media server cannot be reached the entire run is skipped.
 
@@ -673,22 +675,22 @@ Request body:
 
 `collectionId` is **not** coerced here, so it must be a number, unlike the postpone route.
 
-| Status | Cause                                                                                 |
-| ------ | ------------------------------------------------------------------------------------- |
-| `201`  | The item was handled, or was pruned because it no longer exists on the media server   |
-| `400`  | Validation failed                                                                     |
-| `404`  | `Collection not found` or `Media not found in collection`                             |
-| `409`  | The handler or rule queue is already running, **or the action could not be executed** |
-| `500`  | Something in the chain threw                                                          |
-| `503`  | A media server switch is in progress, or credentials are not saved                    |
+| Status | Cause                                                                                                                                               |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `201`  | The item was handled, or was pruned because it no longer exists on the media server                                                                 |
+| `400`  | Validation failed                                                                                                                                   |
+| `404`  | `Collection not found` or `Media not found in collection`                                                                                           |
+| `409`  | The handler or rule queue is already running, `This collection only lists the item for another rule group`, **or the action could not be executed** |
+| `500`  | Something in the chain threw                                                                                                                        |
+| `503`  | A media server switch is in progress, or credentials are not saved                                                                                  |
 
 :::danger Destructive: this deletes media files
 The same action chain as the full handler run, applied to one item. With a delete action this **permanently deletes the media files** and is not reversible.
 
-It ignores the deletion timer entirely, so it acts even on an item that is nowhere near due. There is also no active check, so an item in a deactivated collection can still be handled.
+It ignores the deletion timer entirely, so it acts even on an item that is nowhere near due, whether a rule or a person added it. There is also no active check, so an item in a deactivated collection can still be handled.
 :::
 
-A `409` does not always mean "busy". It is also the answer when the action could not run at all, including a collection whose action is "do nothing", a library and `*arr` mismatch, and an `*arr` that could not be reached. In those cases the item stays in the collection.
+A `409` does not always mean "busy". It is also the answer when the action could not run at all, including an item that is excluded, a collection whose action is "do nothing", an item the [check right before the action](../Rules.mdx#the-check-right-before-an-action) holds back, a library and `*arr` mismatch, and an `*arr` that could not be reached. In those cases the item stays in the collection.
 
 The whole chain runs inside the request, so a large show can hold the connection open for a long time, and holds the shared execution lock for the same duration, blocking rule runs.
 
