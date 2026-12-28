@@ -1793,6 +1793,46 @@ paths:
                   type: object
       tags:
         - ServarrApi
+  /api/servarr/radarr/links/{mediaServerId}:
+    get:
+      operationId: ServarrApiController_getRadarrLinks
+      parameters:
+        - name: mediaServerId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+      tags:
+        - ServarrApi
+  /api/servarr/sonarr/links/{mediaServerId}:
+    get:
+      operationId: ServarrApiController_getSonarrLinks
+      parameters:
+        - name: mediaServerId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+      tags:
+        - ServarrApi
   /api/seerr/movie/{id}:
     get:
       operationId: SeerrApiController_getMovie[0]
